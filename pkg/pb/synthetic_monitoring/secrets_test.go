@@ -527,6 +527,33 @@ func TestCheckReferencesSecrets(t *testing.T) {
 	require.False(t, adhoc.ReferencesSecrets())
 }
 
+// TestTLSConfigReferencesSecrets sets one field at a time, because the TCP
+// prober resolves TLS material only when this answers yes.
+func TestTLSConfigReferencesSecrets(t *testing.T) {
+	t.Parallel()
+
+	ref := []byte(`${secrets.tls}`)
+
+	testcases := map[string]struct {
+		config *TLSConfig
+		want   bool
+	}{
+		"nil":                      {config: nil, want: false},
+		"plain material":           {config: &TLSConfig{CACert: []byte("ca"), ClientCert: []byte("cert"), ClientKey: []byte("key")}, want: false},
+		"reference in CA cert":     {config: &TLSConfig{CACert: ref}, want: true},
+		"reference in client cert": {config: &TLSConfig{ClientCert: ref}, want: true},
+		"reference in client key":  {config: &TLSConfig{ClientKey: ref}, want: true},
+	}
+
+	for name, tc := range testcases {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			require.Equal(t, tc.want, tc.config.ReferencesSecrets())
+		})
+	}
+}
+
 // TestEverySecretFieldHasMinAgentVersion fails when someone adds a SecretField
 // without deciding which agent version resolves it. The package has no list of
 // all fields, so the test finds the constants in the source.
