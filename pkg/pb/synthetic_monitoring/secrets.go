@@ -151,7 +151,7 @@ func (s CheckSettings) SecretFields() iter.Seq[SecretField] {
 			}
 
 		case CheckTypeGrpc:
-			s.Grpc.TlsConfig.secretFields(yield, SecretFieldGrpcTLSCACert, SecretFieldGrpcTLSClientCert, SecretFieldGrpcTLSClientKey)
+			s.Grpc.secretFields(yield)
 
 		case CheckTypeTcp:
 			s.Tcp.secretFields(yield)
@@ -194,6 +194,10 @@ func (h *HttpSettings) secretFields(yield func(SecretField) bool) {
 // secretFields yields each secret field that holds a reference. The sent text of every step is
 // one field. The expected reply is matched against the server's reply and never resolved.
 func (t *TcpSettings) secretFields(yield func(SecretField) bool) {
+	if t == nil {
+		return
+	}
+
 	sends := slices.ContainsFunc(t.QueryResponse, func(qr TCPQueryResponse) bool {
 		return secretRefRegex.Match(qr.Send)
 	})
@@ -205,10 +209,18 @@ func (t *TcpSettings) secretFields(yield func(SecretField) bool) {
 	t.TlsConfig.secretFields(yield, SecretFieldTcpTLSCACert, SecretFieldTcpTLSClientCert, SecretFieldTcpTLSClientKey)
 }
 
+// secretFields yields each secret field that holds a reference.
+func (g *GrpcSettings) secretFields(yield func(SecretField) bool) {
+	if g == nil {
+		return
+	}
+
+	g.TlsConfig.secretFields(yield, SecretFieldGrpcTLSCACert, SecretFieldGrpcTLSClientCert, SecretFieldGrpcTLSClientKey)
+}
+
 // ReferencesSecrets reports whether the CA cert, client cert or client key points at a secret.
 func (t *TLSConfig) ReferencesSecrets() bool {
-	// secretFields reports false once yield stops it, and this yield stops at the first reference.
-	return !t.secretFields(func(SecretField) bool { return false }, SecretFieldUnknown, SecretFieldUnknown, SecretFieldUnknown)
+	return t != nil && (secretRefRegex.Match(t.CACert) || secretRefRegex.Match(t.ClientCert) || secretRefRegex.Match(t.ClientKey))
 }
 
 // secretFields yields ca, cert and key, in that order, for each of the CA cert, client cert and
