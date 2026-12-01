@@ -136,7 +136,8 @@ blackbox-exporter `config.Module` and calls the upstream
 HTTP resolves `${secrets.<name>}` references on every run: in the bearer
 token, the basic auth username and password, the TLS CA cert, client
 cert and client key, and custom header values (never names).
-`secretManagerEnabled` is ignored. A value without `${secrets.` never hits the secret store.
+`secretManagerEnabled` is ignored. A value without `${secrets.` never
+hits the secret store.
 
 A reference that does not resolve fails the run before any request is
 sent. Every layer reports the failure as a `secrets.Error` and fills in
