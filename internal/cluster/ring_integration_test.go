@@ -111,15 +111,25 @@ func otherAddrs(lis []net.Listener, self int) []string {
 	return addrs
 }
 
-// awaitOwnership polls until every id has exactly one owner across nodes, then
-// returns the converged id -> owner-name map. It never calls require inside the
-// condition (testify runs it on a separate goroutine).
+// awaitOwnership polls until every node's ring holds all nodes and every id has
+// exactly one owner across nodes, then returns the converged id -> owner-name
+// map. Peers() counts participants and terminating nodes, not viewers, so a
+// node that leaves must be gone from the ring, not only shutting down. It never
+// calls require inside the condition (testify runs it on a separate goroutine).
 func awaitOwnership(t *testing.T, nodes []*testNode, ids []model.GlobalID) map[model.GlobalID]string {
 	t.Helper()
 
 	var converged map[model.GlobalID]string
 
 	require.Eventually(t, func() bool {
+		// A node that has joined but is not a participant yet owns nothing, and
+		// the others split every id without it.
+		for _, n := range nodes {
+			if len(n.node.sharder.Peers()) != len(nodes) {
+				return false
+			}
+		}
+
 		m := make(map[model.GlobalID]string, len(ids))
 		for _, id := range ids {
 			owners := 0
@@ -147,7 +157,7 @@ func awaitOwnership(t *testing.T, nodes []*testNode, ids []model.GlobalID) map[m
 		converged = m
 
 		return true
-	}, convergeTimeout, convergeTick, "checks did not converge to exactly one owner each")
+	}, convergeTimeout, convergeTick, "nodes did not converge to one ring with exactly one owner per check")
 
 	return converged
 }
