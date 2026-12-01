@@ -175,6 +175,10 @@ func TestHttpSettingsReferenceSecrets(t *testing.T) {
 			settings: &HttpSettings{BasicAuth: &BasicAuth{Username: "u", Password: "pw"}},
 			want:     false,
 		},
+		"reference in basic auth username": {
+			settings: &HttpSettings{BasicAuth: &BasicAuth{Username: ref, Password: "pw"}},
+			want:     true,
+		},
 		"reference in CA cert": {
 			settings: &HttpSettings{TlsConfig: &TLSConfig{CACert: []byte(ref)}},
 			want:     true,
@@ -265,7 +269,7 @@ func TestCheckSettingsSecretFields(t *testing.T) {
 
 	everyHttpField := CheckSettings{Http: &HttpSettings{
 		BearerToken: ref,
-		BasicAuth:   &BasicAuth{Username: "u", Password: ref},
+		BasicAuth:   &BasicAuth{Username: ref, Password: ref},
 		TlsConfig: &TLSConfig{
 			CACert:     []byte(ref),
 			ClientCert: []byte(ref),
@@ -279,6 +283,7 @@ func TestCheckSettingsSecretFields(t *testing.T) {
 
 		require.Equal(t, []SecretField{
 			SecretFieldHttpBearerToken,
+			SecretFieldHttpBasicAuthUsername,
 			SecretFieldHttpBasicAuthPassword,
 			SecretFieldHttpTLSCACert,
 			SecretFieldHttpTLSClientCert,
@@ -308,6 +313,7 @@ func TestCheckSettingsSecretFields(t *testing.T) {
 
 		require.Equal(t, []SecretField{
 			SecretFieldHttpBearerToken,
+			SecretFieldHttpBasicAuthUsername,
 			SecretFieldHttpBasicAuthPassword,
 			SecretFieldHttpTLSCACert,
 			SecretFieldHttpTLSClientCert,

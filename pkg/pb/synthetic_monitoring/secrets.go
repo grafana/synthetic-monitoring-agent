@@ -65,6 +65,7 @@ type SecretField string
 // whether a probe resolves secrets depends only on the field.
 const (
 	SecretFieldHttpBearerToken       SecretField = "http.bearerToken"
+	SecretFieldHttpBasicAuthUsername SecretField = "http.basicAuth.username"
 	SecretFieldHttpBasicAuthPassword SecretField = "http.basicAuth.password"
 	SecretFieldHttpTLSCACert         SecretField = "http.tlsConfig.caCert"
 	SecretFieldHttpTLSClientCert     SecretField = "http.tlsConfig.clientCert"
@@ -98,6 +99,7 @@ var SecretFieldMinAgentVersions = map[SecretField]*semver.Version{
 	SecretFieldHttpTLSClientCert:     v046,
 	SecretFieldHttpTLSClientKey:      v046,
 	SecretFieldHttpHeaders:           v072,
+	SecretFieldHttpBasicAuthUsername: v072,
 	SecretFieldTcpQueryResponseSend:  v072,
 	SecretFieldTcpTLSCACert:          v072,
 	SecretFieldTcpTLSClientCert:      v072,
@@ -175,6 +177,10 @@ func (h *HttpSettings) secretFields(yield func(SecretField) bool) {
 	}
 
 	if secretRefRegex.MatchString(h.BearerToken) && !yield(SecretFieldHttpBearerToken) {
+		return
+	}
+
+	if h.BasicAuth != nil && secretRefRegex.MatchString(h.BasicAuth.Username) && !yield(SecretFieldHttpBasicAuthUsername) {
 		return
 	}
 

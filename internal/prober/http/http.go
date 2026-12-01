@@ -316,14 +316,18 @@ func buildPrometheusHTTPClientConfig(ctx context.Context, settings *sm.HttpSetti
 	cfg.BearerToken = promconfig.Secret(bearerToken)
 
 	if settings.BasicAuth != nil {
-		// Resolve password (may be a secret)
+		username, err := resolver.ResolveField(ctx, "basic auth username", settings.BasicAuth.Username)
+		if err != nil {
+			return cfg, err
+		}
+
 		password, err := resolver.ResolveField(ctx, "basic auth password", settings.BasicAuth.Password)
 		if err != nil {
 			return cfg, err
 		}
 
 		cfg.BasicAuth = &promconfig.BasicAuth{
-			Username: settings.BasicAuth.Username,
+			Username: username,
 			Password: promconfig.Secret(password),
 		}
 	}
