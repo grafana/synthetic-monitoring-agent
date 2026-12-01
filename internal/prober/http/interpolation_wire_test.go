@@ -161,6 +161,16 @@ func TestInterpolationOnTheWire(t *testing.T) {
 			wantLogContains:   wirePasswordName,
 		},
 
+		"secret references in basic auth username and password": {
+			settings: sm.HttpSettings{
+				BasicAuth: &sm.BasicAuth{
+					Username: wireTokenRef,
+					Password: wirePasswordRef,
+				},
+			},
+			wantAuthorization: basicAuthHeader(wireTokenValue, wirePasswordValue),
+		},
+
 		"secret reference surrounded by literal text": {
 			settings: sm.HttpSettings{
 				BasicAuth: &sm.BasicAuth{

@@ -127,6 +127,13 @@ func TestSecretFailureReachesTheCheckLogs(t *testing.T) {
 			wantCheckLog: []string{`field="basic auth password"`, "secret=does-not-exist"},
 		},
 
+		"unknown secret in basic auth username": {
+			settings: sm.HttpSettings{
+				BasicAuth: &sm.BasicAuth{Username: missingRef, Password: "pw"},
+			},
+			wantCheckLog: []string{`field="basic auth username"`, "secret=does-not-exist"},
+		},
+
 		"unknown secret in CA cert": {
 			settings: sm.HttpSettings{
 				TlsConfig: &sm.TLSConfig{CACert: []byte(missingRef)},
