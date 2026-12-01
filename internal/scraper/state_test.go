@@ -2,11 +2,13 @@ package scraper
 
 import (
 	"context"
+	"encoding/binary"
 	"errors"
 	"strconv"
 	"testing"
 	"time"
 
+	"github.com/golang/snappy"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/testutil"
 	"github.com/prometheus/prometheus/prompb"
@@ -141,8 +143,20 @@ func TestStatePayloadRoundTrip(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, in, out)
 
-	_, err = w.decode([]byte("not zstd"))
+	_, err = w.decode([]byte("not snappy"))
 	require.Error(t, err)
+}
+
+func TestStatePayloadDecodeBound(t *testing.T) {
+	w := NewStateWriter(&fakeStateStore{}, prometheus.NewPedanticRegistry(), zerolog.Nop())
+
+	// Only the length header: the record must be refused on what it declares,
+	// before anything is allocated for it.
+	_, err := w.decode(binary.AppendUvarint(nil, maxStatePayloadBytes+1))
+	require.ErrorIs(t, err, errStatePayloadTooLarge)
+
+	_, err = w.decode(binary.AppendUvarint(nil, maxStatePayloadBytes))
+	require.ErrorIs(t, err, snappy.ErrCorrupt)
 }
 
 func TestNoopStateWriter(t *testing.T) {
@@ -292,22 +306,6 @@ func BenchmarkEncodeStatePayload(b *testing.B) {
 			b.ReportMetric(float64(size)/float64(len(encoded)), "ratio")
 		})
 	}
-
-	// The writer shares one encoder state between all scrapers, so concurrent
-	// encodes queue behind each other; this measures the throughput of that queue.
-	b.Run("p90_38KiB_parallel", func(b *testing.B) {
-		ts, size := benchStateSeries(b, benchPayloadSizes[1].target)
-
-		b.SetBytes(int64(size))
-
-		b.RunParallel(func(pb *testing.PB) {
-			for pb.Next() {
-				if _, err := w.encode(ts); err != nil {
-					b.Fatal(err)
-				}
-			}
-		})
-	})
 }
 
 func BenchmarkDecodeStatePayload(b *testing.B) {
@@ -331,25 +329,4 @@ func BenchmarkDecodeStatePayload(b *testing.B) {
 			}
 		})
 	}
-
-	// Same single decoder state as the encoder: this is the queue a pod restart
-	// forms when every scraper loads its record within the same few seconds.
-	b.Run("p90_38KiB_parallel", func(b *testing.B) {
-		ts, size := benchStateSeries(b, benchPayloadSizes[1].target)
-
-		encoded, err := w.encode(ts)
-		if err != nil {
-			b.Fatal(err)
-		}
-
-		b.SetBytes(int64(size))
-
-		b.RunParallel(func(pb *testing.PB) {
-			for pb.Next() {
-				if _, err := w.decode(encoded); err != nil {
-					b.Fatal(err)
-				}
-			}
-		})
-	})
 }

@@ -2,11 +2,12 @@ package scraper
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"strconv"
 	"time"
 
-	"github.com/klauspost/compress/zstd"
+	"github.com/golang/snappy"
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/prometheus/prompb"
 	"github.com/rs/zerolog"
@@ -22,13 +23,20 @@ type StateStore interface {
 // StateRecord is what a scraper leaves behind for its successor.
 type StateRecord struct {
 	NextFire time.Time // when the writer's next regular tick was due
-	Payload  []byte    // zstd-1(prompb.WriteRequest{Timeseries}) of the last published payload
+	Payload  []byte    // snappy(prompb.WriteRequest{Timeseries}) of the last published payload
 }
 
 const (
 	stateKeyPrefix = "sm:scraper:v1:"
 	stateSlack     = 2 * time.Minute // aliveness slack beyond nextFire
+
+	// snappy allocates its output from a length the record itself declares, so
+	// this bounds what a corrupt or hostile record can make decode allocate;
+	// real payloads are a few hundred KB at most.
+	maxStatePayloadBytes = 4 << 20
 )
+
+var errStatePayloadTooLarge = errors.New("scraper state payload too large")
 
 const (
 	stateResultOK             = "ok"
@@ -38,27 +46,6 @@ const (
 
 func stateKey(check model.Check) string {
 	return stateKeyPrefix + strconv.FormatInt(int64(check.GlobalID()), 10) + ":" + check.ConfigVersion()
-}
-
-func newStateEncoder() *zstd.Encoder {
-	enc, err := zstd.NewWriter(nil, zstd.WithEncoderLevel(zstd.SpeedFastest), zstd.WithEncoderConcurrency(1))
-	if err != nil {
-		panic(fmt.Errorf("creating scraper state encoder: %w", err)) // only invalid options fail, and these are constants
-	}
-
-	return enc
-}
-
-func newStateDecoder() *zstd.Decoder {
-	// The memory cap bounds what a corrupt or hostile record can make DecodeAll
-	// allocate; real records are a few hundred KB at most. 8 MiB is plenty of
-	// headroom while still keeping this bounded.
-	dec, err := zstd.NewReader(nil, zstd.WithDecoderConcurrency(1), zstd.WithDecoderMaxMemory(8<<20))
-	if err != nil {
-		panic(fmt.Errorf("creating scraper state decoder: %w", err)) // only invalid options fail, and these are constants
-	}
-
-	return dec
 }
 
 // StateWriter persists a scraper's state for its successor. A scraper calls
@@ -89,15 +76,7 @@ func (NoopStateWriter) Store(context.Context, model.Check, time.Time, TimeSeries
 // Every scraper is already a goroutine, so this costs no new ones; concurrency is
 // naturally bounded by the number of scrapers finishing in the same window.
 type stateWriter struct {
-	store StateStore
-	// A single encoder and decoder serve all the scrapers. EncodeAll and DecodeAll are
-	// safe for concurrent use; with WithEncoderConcurrency(1) concurrent encodes
-	// from different scrapers are serialized through the single encoder state.
-	// That is accepted: a level-1 encode of a payload up to a few hundred KB takes
-	// well under a millisecond, and it keeps the codec's memory independent of the
-	// number of scrapers.
-	encoder *zstd.Encoder
-	decoder *zstd.Decoder
+	store   StateStore
 	metrics stateWriterMetrics
 	logger  zerolog.Logger
 }
@@ -112,8 +91,6 @@ type stateWriterMetrics struct {
 func NewStateWriter(store StateStore, reg prometheus.Registerer, logger zerolog.Logger) *stateWriter {
 	return &stateWriter{
 		store:   store,
-		encoder: newStateEncoder(),
-		decoder: newStateDecoder(),
 		metrics: newStateWriterMetrics(reg),
 		logger:  logger,
 	}
@@ -125,11 +102,20 @@ func (w *stateWriter) encode(ts TimeSeries) ([]byte, error) {
 		return nil, fmt.Errorf("marshaling write request: %w", err)
 	}
 
-	return w.encoder.EncodeAll(data, nil), nil
+	return snappy.Encode(nil, data), nil
 }
 
 func (w *stateWriter) decode(b []byte) (TimeSeries, error) {
-	data, err := w.decoder.DecodeAll(b, nil)
+	size, err := snappy.DecodedLen(b)
+	if err != nil {
+		return nil, fmt.Errorf("decompressing write request: %w", err)
+	}
+
+	if size > maxStatePayloadBytes {
+		return nil, fmt.Errorf("decompressing write request: %w: %d bytes", errStatePayloadTooLarge, size)
+	}
+
+	data, err := snappy.Decode(nil, b)
 	if err != nil {
 		return nil, fmt.Errorf("decompressing write request: %w", err)
 	}
