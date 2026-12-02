@@ -359,8 +359,9 @@ jobs:
             commit_link=${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
 
   # Record the version of this release for the combined release workflow in
-  # grafana/synthetic-monitoring, which opens a pull request. Deploying is done
-  # by that workflow, once its release is merged.
+  # grafana/synthetic-monitoring, with a repository_dispatch event that makes it
+  # open a pull request. Deploying is done by that workflow, once its release
+  # is merged.
   notify-release:
     name: notify release
     needs:
@@ -378,6 +379,7 @@ jobs:
         uses: grafana/shared-workflows/actions/create-github-app-token@5bbb526b1728ca57fbe1750c4c27ab6ab06171c2 # create-github-app-token/v1.0
         with:
           github_app: sm-release-app
+          permission_set: notify-release
 
       - name: Update versions
         env:
@@ -385,7 +387,7 @@ jobs:
           COMPONENT: agent
           VERSION: ${{ github.ref_name }}
         run: |
-          gh workflow run update-versions.yml \
-            --repo grafana/synthetic-monitoring \
-            -f component="$COMPONENT" \
-            -f version="$VERSION"
+          gh api --method POST repos/grafana/synthetic-monitoring/dispatches \
+            -f event_type=update-versions \
+            -f "client_payload[component]=$COMPONENT" \
+            -f "client_payload[version]=$VERSION"
