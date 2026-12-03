@@ -63,7 +63,7 @@ cache:
   type: null
   # -- Maximum number of items in the local cache (-cache-local-capacity).
   localCapacity: null
-  # -- Default TTL of local cache items, for example 5m (-cache-local-ttl).
+  # -- Default TTL of local cache items; must exceed 19m (-cache-local-ttl). Agent default: 24h.
   localTTL: null
   # -- memcached servers, as host:port (-memcached-servers).
   memcachedServers: []

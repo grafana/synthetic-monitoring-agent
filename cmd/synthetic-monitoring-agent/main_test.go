@@ -5,15 +5,12 @@ import (
 	"testing"
 
 	"github.com/grafana/synthetic-monitoring-agent/internal/feature"
-	"github.com/grafana/synthetic-monitoring-agent/internal/tenants"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/require"
 )
 
-// Tenant entries are stored with the local cache default TTL, which must
-// outlive their validity (timeout plus up to 25% jitter) to serve stale data.
 func TestDefCacheLocalTTL(t *testing.T) {
-	require.Greater(t, defCacheLocalTTL, tenants.DefaultCacheTimeout*5/4)
+	require.Greater(t, defCacheLocalTTL, minCacheLocalTTL)
 }
 
 func TestValidateCIDRs(t *testing.T) {

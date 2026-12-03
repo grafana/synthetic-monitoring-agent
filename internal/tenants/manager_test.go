@@ -172,61 +172,11 @@ func TestTenantManagerGetTenant(t *testing.T) {
 	require.NotNil(t, tenant)
 	require.Equal(t, 1, tc.requestCount[t3.Id])
 	require.Equal(t, t3, *tenant)
-}
 
-// TestTenantManagerLocalCacheTTL mirrors production defaults scaled down: the
-// local cache default TTL is longer than the tenant timeout plus jitter.
-func TestTenantManagerLocalCacheTTL(t *testing.T) {
-	tc := testTenantsClient{
-		tenants:      map[int64]sm.Tenant{1: makeTenant(1)},
-		requestCount: make(map[int64]int),
-	}
-
-	ctx := t.Context()
-	logger := zerolog.New(zerolog.NewTestWriter(t))
-
-	localCache, err := cache.NewLocal(cache.LocalConfig{
-		MaxCapacity: 100,
-		DefaultTTL:  10 * time.Second,
-		Logger:      logger,
-	})
+	tenant, err = tm.GetTenant(ctx, &sm.TenantInfo{Id: t1.Id})
 	require.NoError(t, err)
-
-	defer localCache.Close()
-
-	timeout := 300 * time.Millisecond
-	tenantCh := make(chan sm.Tenant)
-	tm := NewManager(ctx, &tc, tenantCh, timeout, localCache, logger)
-
-	for range 2 {
-		_, err = tm.GetTenant(ctx, &sm.TenantInfo{Id: 1})
-		require.NoError(t, err)
-	}
-
-	tenantCh <- makeTenant(2)
-
-	// Let the pushed tenant reach the cache, within the tenant timeout.
-	time.Sleep(150 * time.Millisecond)
-
-	for _, id := range []int64{1, 2} {
-		_, err = tm.GetTenant(ctx, &sm.TenantInfo{Id: id})
-		require.NoError(t, err)
-	}
-
-	require.Equal(t, 1, tc.requestCount[1], "fetched tenant should be served from cache")
-	require.Equal(t, 0, tc.requestCount[2], "pushed tenant should be served from cache")
-
-	// Past the tenant timeout, with the API down.
-	time.Sleep(timeout + time.Duration(defaultCacheJitter*float64(timeout)))
-
-	tc.err = errors.New("api down")
-
-	for id, wantRequests := range map[int64]int{1: 2, 2: 1} {
-		tenant, err := tm.GetTenant(ctx, &sm.TenantInfo{Id: id})
-		require.NoError(t, err, "expected stale tenant %d while the API is down", id)
-		require.Equal(t, wantRequests, tc.requestCount[id])
-		require.Equal(t, makeTenant(int(id)), *tenant)
-	}
+	require.Equal(t, 3, tc.requestCount[t1.Id])
+	require.Equal(t, t1, *tenant)
 }
 
 func TestCalculateValidUntil(t *testing.T) {

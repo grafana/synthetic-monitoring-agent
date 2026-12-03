@@ -1,6 +1,6 @@
 # synthetic-monitoring-agent Helm chart
 
-![Version: 2.0.2](https://img.shields.io/badge/Version-2.0.2-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.71.1](https://img.shields.io/badge/AppVersion-v0.71.1-informational?style=flat-square)
+![Version: 2.0.3](https://img.shields.io/badge/Version-2.0.3-informational?style=flat-square) ![Type: application](https://img.shields.io/badge/Type-application-informational?style=flat-square) ![AppVersion: v0.71.1](https://img.shields.io/badge/AppVersion-v0.71.1-informational?style=flat-square)
 
 Deploys the [Grafana Synthetic Monitoring agent](https://github.com/grafana/synthetic-monitoring-agent) to run a
 [private probe](https://grafana.com/docs/grafana-cloud/testing/synthetic-monitoring/set-up/set-up-private-probes/) on
@@ -333,7 +333,7 @@ flag a value sets.
 | browserPool.crocochrome.unprivileged | bool | `false` | Use the unprivileged crocochrome image (tag suffix -unprivileged) instead of the hardened one. The hardened image runs Chromium as a different user, so a compromised Chromium can't interfere with crocochrome. It needs allowPrivilegeEscalation and six capabilities, and meets Pod Security "baseline", not "restricted". The unprivileged image needs no capabilities or privilege escalation, and meets "restricted". Chromium then runs as the same user as crocochrome, so a compromised Chromium can kill or trace crocochrome and leave files for later sessions. Use it only if you trust the check scripts and the pages they load. Refer to https://github.com/grafana/crocochrome/blob/main/doc/capabilities.md |
 | browserPool.enabled | bool | `false` | Pass the crocochrome headless Service to the agents (-browser-pool-enabled and -browser-pool-addresses) and deploy the fleet. |
 | cache.localCapacity | string | `nil` | Maximum number of items in the local cache (-cache-local-capacity). |
-| cache.localTTL | string | `nil` | Default TTL of local cache items, for example 5m (-cache-local-ttl). |
+| cache.localTTL | string | `nil` | Default TTL of local cache items; must exceed 19m (-cache-local-ttl). Agent default: 24h. |
 | cache.memcachedServers | list | `[]` | memcached servers, as host:port (-memcached-servers). |
 | cache.type | string | `nil` | auto, memcached, local, or noop (-cache-type). Agent default: auto. |
 | cluster | object | `{"advertiseAddress":"","enabled":false,"listenPort":7946,"listenPortName":"gossip","name":"","rejoinInterval":null,"waitForSize":0,"waitTimeout":null}` | Run several agents for the same probe as a cluster (experimental). Every agent uses the same token. Refer to https://grafana.com/docs/grafana-cloud/testing/synthetic-monitoring/set-up/set-up-private-probes/#run-private-probes-in-a-cluster |
