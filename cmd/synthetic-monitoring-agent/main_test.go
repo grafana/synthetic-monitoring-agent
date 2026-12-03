@@ -9,6 +9,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestDefCacheLocalTTL(t *testing.T) {
+	require.Greater(t, defCacheLocalTTL, minCacheLocalTTL)
+}
+
 func TestValidateCIDRs(t *testing.T) {
 	testcases := map[string]struct {
 		input   string

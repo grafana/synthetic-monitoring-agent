@@ -50,6 +50,8 @@ import (
 const (
 	exitFail             = 1
 	defTelemetryTimeSpan = 5 // min
+	defCacheLocalTTL     = 24 * time.Hour
+	minCacheLocalTTL     = tenants.DefaultCacheTimeout * 5 / 4 // plus max jitter
 )
 
 // run is the main entry point for the program.
@@ -106,7 +108,7 @@ func run(args []string, stdout io.Writer) error {
 			MemLimitRatio:             0.9,
 			CacheType:                 cache.KindAuto,
 			CacheLocalCapacity:        10000,
-			CacheLocalTTL:             5 * time.Minute,
+			CacheLocalTTL:             defCacheLocalTTL,
 			MetricsInterval:           time.Minute,
 			PprofBlockProfileRate:     1_000_000,
 			PprofMutexProfileFraction: 100,
@@ -144,7 +146,7 @@ func run(args []string, stdout io.Writer) error {
 	flags.Var(&features, "features", "optional feature flags")
 	flags.Var(&config.CacheType, "cache-type", "cache type: auto (memcached if servers provided, else local), memcached, local, or noop")
 	flags.IntVar(&config.CacheLocalCapacity, "cache-local-capacity", config.CacheLocalCapacity, "maximum number of items in local cache")
-	flags.DurationVar(&config.CacheLocalTTL, "cache-local-ttl", config.CacheLocalTTL, "default TTL for local cache items")
+	flags.DurationVar(&config.CacheLocalTTL, "cache-local-ttl", config.CacheLocalTTL, "default TTL for local cache items; must exceed 19m to serve stale tenants when the API fails")
 	flags.Var(&config.MemcachedServers, "memcached-servers", "memcached servers")
 	flags.DurationVar(&config.MetricsInterval, "metrics-push-interval", config.MetricsInterval, "interval between internal metrics push cycles")
 	flags.BoolVar(&config.PushTelemetry, "experimental-push-telemetry", config.PushTelemetry, "enable pushing telemetry to the probe's tenant databases")
@@ -696,6 +698,10 @@ func setupCache(ctx context.Context, cacheType cache.Kind, memcachedServers []st
 }
 
 func setupLocalCache(capacity int, ttl time.Duration, logger *zerolog.Logger) cache.Cache {
+	if ttl > 0 && ttl <= minCacheLocalTTL {
+		logger.Warn().Dur("ttl", ttl).Msg("cache-local-ttl too short to serve stale tenants when the API fails")
+	}
+
 	localConfig := cache.LocalConfig{
 		MaxCapacity:     capacity,
 		InitialCapacity: capacity / 10, // 10% of max as initial capacity

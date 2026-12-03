@@ -172,6 +172,11 @@ func TestTenantManagerGetTenant(t *testing.T) {
 	require.NotNil(t, tenant)
 	require.Equal(t, 1, tc.requestCount[t3.Id])
 	require.Equal(t, t3, *tenant)
+
+	tenant, err = tm.GetTenant(ctx, &sm.TenantInfo{Id: t1.Id})
+	require.NoError(t, err)
+	require.Equal(t, 3, tc.requestCount[t1.Id])
+	require.Equal(t, t1, *tenant)
 }
 
 func TestCalculateValidUntil(t *testing.T) {

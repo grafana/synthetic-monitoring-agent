@@ -229,8 +229,6 @@ func (tm *Manager) updateTenant(tenant sm.Tenant) {
 		Modified:   tenant.Modified,
 	}
 
-	// Store in cache without TTL - we'll check ValidUntil manually
-	// This allows us to return stale data if the API is unavailable
 	if err := tm.cache.Set(ctx, key, cached, 0); err != nil {
 		tm.logger.Error().
 			Err(err).
@@ -336,8 +334,6 @@ func (tm *Manager) GetTenant(ctx context.Context, req *sm.TenantInfo) (*sm.Tenan
 		Modified:   tenant.Modified,
 	}
 
-	// Store in cache without TTL - we'll check ValidUntil manually
-	// This allows us to return stale data if the API is unavailable
 	if err := tm.cache.Set(ctx, key, newCached, 0); err != nil {
 		tm.logger.Error().
 			Err(err).
