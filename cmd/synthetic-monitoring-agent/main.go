@@ -50,6 +50,7 @@ import (
 const (
 	exitFail             = 1
 	defTelemetryTimeSpan = 5 // min
+	defCacheLocalTTL     = 24 * time.Hour
 )
 
 // run is the main entry point for the program.
@@ -106,7 +107,7 @@ func run(args []string, stdout io.Writer) error {
 			MemLimitRatio:             0.9,
 			CacheType:                 cache.KindAuto,
 			CacheLocalCapacity:        10000,
-			CacheLocalTTL:             5 * time.Minute,
+			CacheLocalTTL:             defCacheLocalTTL,
 			MetricsInterval:           time.Minute,
 			PprofBlockProfileRate:     1_000_000,
 			PprofMutexProfileFraction: 100,
@@ -144,7 +145,7 @@ func run(args []string, stdout io.Writer) error {
 	flags.Var(&features, "features", "optional feature flags")
 	flags.Var(&config.CacheType, "cache-type", "cache type: auto (memcached if servers provided, else local), memcached, local, or noop")
 	flags.IntVar(&config.CacheLocalCapacity, "cache-local-capacity", config.CacheLocalCapacity, "maximum number of items in local cache")
-	flags.DurationVar(&config.CacheLocalTTL, "cache-local-ttl", config.CacheLocalTTL, "default TTL for local cache items; tenant entries set their own")
+	flags.DurationVar(&config.CacheLocalTTL, "cache-local-ttl", config.CacheLocalTTL, "default TTL for local cache items; must be longer than the tenant cache timeout (15m plus jitter), otherwise stale tenants cannot be served when the API fails")
 	flags.Var(&config.MemcachedServers, "memcached-servers", "memcached servers")
 	flags.DurationVar(&config.MetricsInterval, "metrics-push-interval", config.MetricsInterval, "interval between internal metrics push cycles")
 	flags.BoolVar(&config.PushTelemetry, "experimental-push-telemetry", config.PushTelemetry, "enable pushing telemetry to the probe's tenant databases")

@@ -19,10 +19,6 @@ const (
 	// DefaultCacheTimeout is the default timeout for the tenant cache.
 	DefaultCacheTimeout = 15 * time.Minute
 	defaultCacheJitter  = 0.25 // 25% jitter
-
-	// cacheRetention bounds how long a stale tenant can be served while the
-	// API is unavailable.
-	cacheRetention = 24 * time.Hour
 )
 
 // isSecretStoreConfigured returns true if the SecretStore has both URL and token configured.
@@ -233,9 +229,8 @@ func (tm *Manager) updateTenant(tenant sm.Tenant) {
 		Modified:   tenant.Modified,
 	}
 
-	// Keep the entry past ValidUntil, which is checked manually, so stale
-	// data can be returned if the API is unavailable.
-	if err := tm.cache.Set(ctx, key, cached, cacheRetention); err != nil {
+	// The default TTL (-cache-local-ttl) must outlive ValidUntil to serve stale data.
+	if err := tm.cache.Set(ctx, key, cached, 0); err != nil {
 		tm.logger.Error().
 			Err(err).
 			Int64("tenantId", tenant.Id).
@@ -340,9 +335,8 @@ func (tm *Manager) GetTenant(ctx context.Context, req *sm.TenantInfo) (*sm.Tenan
 		Modified:   tenant.Modified,
 	}
 
-	// Keep the entry past ValidUntil, which is checked manually, so stale
-	// data can be returned if the API is unavailable.
-	if err := tm.cache.Set(ctx, key, newCached, cacheRetention); err != nil {
+	// The default TTL (-cache-local-ttl) must outlive ValidUntil to serve stale data.
+	if err := tm.cache.Set(ctx, key, newCached, 0); err != nil {
 		tm.logger.Error().
 			Err(err).
 			Int64("tenantId", req.Id).
