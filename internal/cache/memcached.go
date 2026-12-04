@@ -48,6 +48,13 @@ type MemcachedConfig struct {
 	// Resolver is the DNS resolver to use (optional, defaults to net.DefaultResolver)
 	// This is primarily for testing purposes.
 	Resolver Resolver
+	// EncryptionKey is the key used to encrypt values stored in memcached
+	// (optional, must be EncryptionKeySize bytes). When set, values are
+	// encrypted with AES-256-GCM and stored under keys with a different
+	// prefix, so they are never mixed with unencrypted values. Values that
+	// cannot be decrypted with this key are rejected on read. All agents
+	// sharing the same memcached servers should use the same key.
+	EncryptionKey []byte
 }
 
 // MemcachedClient wraps the memcached client with additional functionality.
@@ -58,6 +65,7 @@ type MemcachedClient struct {
 	originalServers []string
 	cancel          context.CancelFunc
 	resolver        Resolver
+	encryptor       *encryptor // nil if encryption is disabled
 }
 
 const KindMemcached Kind = "memcached"
@@ -101,6 +109,17 @@ func NewMemcachedClient(ctx context.Context, config MemcachedConfig) (*Memcached
 		config.RefreshInterval = DefaultRefreshInterval
 	}
 
+	var enc *encryptor
+
+	if config.EncryptionKey != nil {
+		var err error
+
+		enc, err = newEncryptor(config.EncryptionKey)
+		if err != nil {
+			return nil, err
+		}
+	}
+
 	// Use default resolver if none provided
 	resolver := config.Resolver
 	if resolver == nil {
@@ -139,6 +158,7 @@ func NewMemcachedClient(ctx context.Context, config MemcachedConfig) (*Memcached
 		originalServers: config.Servers,
 		cancel:          cancel,
 		resolver:        resolver,
+		encryptor:       enc,
 	}
 
 	// Start background goroutine to periodically refresh server addresses
@@ -150,13 +170,15 @@ func NewMemcachedClient(ctx context.Context, config MemcachedConfig) (*Memcached
 		Dur("timeout", config.Timeout).
 		Int("max_idle_conns", config.MaxIdleConns).
 		Dur("refresh_interval", config.RefreshInterval).
+		Bool("encryption", enc != nil).
 		Msg("cache client initialized with dynamic address resolution")
 
 	return client, nil
 }
 
 // Set stores a value in the cache with the specified expiration time.
-// The value is serialized using gob encoding before storage.
+// The value is serialized using gob encoding before storage, and encrypted
+// if an encryption key was configured.
 //
 // Key must be non-empty and at most 250 bytes.
 // Expiration is converted to seconds (memcached requires int32 seconds).
@@ -179,12 +201,20 @@ func (c *MemcachedClient) Set(ctx context.Context, key string, value any, expira
 		return fmt.Errorf("cache set: %w", err)
 	}
 
+	if c.encryptor != nil {
+		data, err = c.encryptor.encrypt(key, data)
+		if err != nil {
+			c.logger.Error().Err(err).Str("key", key).Msg("failed to encrypt value")
+			return fmt.Errorf("cache set: %w", err)
+		}
+	}
+
 	// Convert expiration to seconds (memcached uses int32 seconds)
 	expirationSec := int32(expiration.Seconds())
 
 	// Store in memcached
 	item := &memcache.Item{
-		Key:        key,
+		Key:        c.storageKey(key),
 		Value:      data,
 		Expiration: expirationSec,
 	}
@@ -210,7 +240,7 @@ func (c *MemcachedClient) Set(ctx context.Context, key string, value any, expira
 // Returns an error if:
 //   - key is invalid (empty or too long)
 //   - dest is not a pointer
-//   - value cannot be deserialized
+//   - value cannot be decrypted (ErrDecryptionFailed) or deserialized
 //   - memcached operation fails (other than cache miss)
 func (c *MemcachedClient) Get(ctx context.Context, key string, dest any) error {
 	// Validate key
@@ -219,7 +249,7 @@ func (c *MemcachedClient) Get(ctx context.Context, key string, dest any) error {
 	}
 
 	// Get from memcached
-	item, err := c.mc.Get(key)
+	item, err := c.mc.Get(c.storageKey(key))
 	if err == memcache.ErrCacheMiss {
 		c.logger.Debug().Str("key", key).Msg("cache miss")
 		return ErrCacheMiss
@@ -230,8 +260,21 @@ func (c *MemcachedClient) Get(ctx context.Context, key string, dest any) error {
 		return fmt.Errorf("cache get: %w", err)
 	}
 
+	data := item.Value
+
+	if c.encryptor != nil {
+		data, err = c.encryptor.decrypt(key, data)
+		if err != nil {
+			// Agents with and without the key use different storage keys, so
+			// this means the value was written with a different key or by
+			// someone else.
+			c.logger.Warn().Err(err).Str("key", key).Msg("failed to decrypt value")
+			return fmt.Errorf("cache get: %w", err)
+		}
+	}
+
 	// Deserialize value
-	if err := decode(item.Value, dest); err != nil {
+	if err := decode(data, dest); err != nil {
 		c.logger.Error().Err(err).Str("key", key).Msg("failed to decode value")
 		return fmt.Errorf("cache get: %w", err)
 	}
@@ -257,7 +300,7 @@ func (c *MemcachedClient) Delete(ctx context.Context, key string) error {
 	}
 
 	// Delete from memcached
-	if err := c.mc.Delete(key); err == memcache.ErrCacheMiss {
+	if err := c.mc.Delete(c.storageKey(key)); err == memcache.ErrCacheMiss {
 		// Key doesn't exist, not an error
 		c.logger.Debug().Str("key", key).Msg("cache delete - key not found")
 		return nil
@@ -302,6 +345,26 @@ func (c *MemcachedClient) Close() error {
 	}
 
 	return nil
+}
+
+// encryptedKeyPrefix is prepended to the keys of encrypted values. The
+// number identifies the storage format, so that it can be changed in the
+// future without old and new agents reading each other's values.
+//
+// Keeping encrypted and unencrypted values under different keys means that
+// agents with and without the encryption key can share the same servers
+// (e.g. during a rollout) without overwriting each other's values or failing
+// to read them: each of them simply doesn't see the other's values.
+const encryptedKeyPrefix = "s1:"
+
+// storageKey returns the key under which the value for key is stored in
+// memcached.
+func (c *MemcachedClient) storageKey(key string) string {
+	if c.encryptor == nil {
+		return key
+	}
+
+	return encryptedKeyPrefix + key
 }
 
 // validateKey validates a memcached key.

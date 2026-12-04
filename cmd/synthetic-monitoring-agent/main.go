@@ -90,6 +90,7 @@ func run(args []string, stdout io.Writer) error {
 			CacheLocalCapacity        int
 			CacheLocalTTL             time.Duration
 			MemcachedServers          StringList
+			MemcachedEncryptionKey    Secret
 			PushTelemetry             bool
 			MetricsInterval           time.Duration
 
@@ -146,6 +147,7 @@ func run(args []string, stdout io.Writer) error {
 	flags.IntVar(&config.CacheLocalCapacity, "cache-local-capacity", config.CacheLocalCapacity, "maximum number of items in local cache")
 	flags.DurationVar(&config.CacheLocalTTL, "cache-local-ttl", config.CacheLocalTTL, "default TTL for local cache items")
 	flags.Var(&config.MemcachedServers, "memcached-servers", "memcached servers")
+	flags.Var(&config.MemcachedEncryptionKey, "memcached-encryption-key", `base64-encoded 32-byte key used to encrypt values stored in memcached, shared by all agents using the same servers; prefer the SM_AGENT_MEMCACHED_ENCRYPTION_KEY environment variable (default "")`)
 	flags.DurationVar(&config.MetricsInterval, "metrics-push-interval", config.MetricsInterval, "interval between internal metrics push cycles")
 	flags.BoolVar(&config.PushTelemetry, "experimental-push-telemetry", config.PushTelemetry, "enable pushing telemetry to the probe's tenant databases")
 	flags.BoolVar(&config.BrowserPool.Enabled, "browser-pool-enabled", config.BrowserPool.Enabled, "[experimental] use remote browser sessions from an external browser (crocochrome) pool for browser checks instead of a local Chromium; requires -browser-pool-addresses")
@@ -220,6 +222,22 @@ func run(args []string, stdout io.Writer) error {
 		return fmt.Errorf("invalid API token")
 	}
 
+	// As with the API token, the command line takes precedence over the
+	// environment variable. Keeping the key out of the command line is
+	// preferred.
+	config.MemcachedEncryptionKey = Secret(stringFromEnv("SM_AGENT_MEMCACHED_ENCRYPTION_KEY", string(config.MemcachedEncryptionKey)))
+
+	var memcachedEncryptionKey []byte
+
+	if config.MemcachedEncryptionKey != "" {
+		key, err := cache.ParseEncryptionKey(string(config.MemcachedEncryptionKey))
+		if err != nil {
+			return fmt.Errorf("parsing memcached encryption key: %w", err)
+		}
+
+		memcachedEncryptionKey = key
+	}
+
 	baseCtx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
@@ -281,6 +299,7 @@ func run(args []string, stdout io.Writer) error {
 		ctx,
 		config.CacheType,
 		config.MemcachedServers,
+		memcachedEncryptionKey,
 		config.CacheLocalCapacity,
 		config.CacheLocalTTL,
 		&zl,
@@ -637,7 +656,7 @@ func setupGoMemLimit(ratio float64) error {
 	return nil
 }
 
-func setupCache(ctx context.Context, cacheType cache.Kind, memcachedServers []string, localCapacity int, localTTL time.Duration, logger *zerolog.Logger) (cache.Cache, error) {
+func setupCache(ctx context.Context, cacheType cache.Kind, memcachedServers []string, memcachedEncryptionKey []byte, localCapacity int, localTTL time.Duration, logger *zerolog.Logger) (cache.Cache, error) {
 	// Determine effective cache type with auto mode logic:
 	// auto + servers provided -> memcached -> local -> noop
 	// auto + no servers -> local -> noop
@@ -658,9 +677,14 @@ func setupCache(ctx context.Context, cacheType cache.Kind, memcachedServers []st
 		}
 
 		cacheConfig := cache.MemcachedConfig{
-			Servers: memcachedServers,
-			Logger:  logger.With().Str("subsystem", "cache").Logger(),
-			Timeout: 100 * time.Millisecond,
+			Servers:       memcachedServers,
+			Logger:        logger.With().Str("subsystem", "cache").Logger(),
+			Timeout:       100 * time.Millisecond,
+			EncryptionKey: memcachedEncryptionKey,
+		}
+
+		if memcachedEncryptionKey == nil {
+			logger.Warn().Msg("memcached encryption key not set, values will be stored unencrypted")
 		}
 
 		cacheClient, err := cache.NewMemcachedClient(ctx, cacheConfig)
