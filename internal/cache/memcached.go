@@ -2,6 +2,7 @@ package cache
 
 import (
 	"context"
+	"crypto/tls"
 	"fmt"
 	"net"
 	"strings"
@@ -48,6 +49,8 @@ type MemcachedConfig struct {
 	// Resolver is the DNS resolver to use (optional, defaults to net.DefaultResolver)
 	// This is primarily for testing purposes.
 	Resolver Resolver
+	// TLS enables TLS for server connections (optional, nil means plaintext)
+	TLS *MemcachedTLSConfig
 }
 
 // MemcachedClient wraps the memcached client with additional functionality.
@@ -101,6 +104,17 @@ func NewMemcachedClient(ctx context.Context, config MemcachedConfig) (*Memcached
 		config.RefreshInterval = DefaultRefreshInterval
 	}
 
+	var tlsConfig *tls.Config
+
+	if config.TLS != nil {
+		var err error
+
+		tlsConfig, err = config.TLS.tlsConfig(config.Servers)
+		if err != nil {
+			return nil, fmt.Errorf("memcached TLS configuration: %w", err)
+		}
+	}
+
 	// Use default resolver if none provided
 	resolver := config.Resolver
 	if resolver == nil {
@@ -129,6 +143,11 @@ func NewMemcachedClient(ctx context.Context, config MemcachedConfig) (*Memcached
 	mc.Timeout = config.Timeout
 	mc.MaxIdleConns = config.MaxIdleConns
 
+	if tlsConfig != nil {
+		dialer := &tls.Dialer{NetDialer: &net.Dialer{Timeout: config.Timeout}, Config: tlsConfig}
+		mc.DialContext = dialer.DialContext
+	}
+
 	// Create context for the refresh goroutine
 	refreshCtx, cancel := context.WithCancel(ctx)
 
@@ -150,6 +169,7 @@ func NewMemcachedClient(ctx context.Context, config MemcachedConfig) (*Memcached
 		Dur("timeout", config.Timeout).
 		Int("max_idle_conns", config.MaxIdleConns).
 		Dur("refresh_interval", config.RefreshInterval).
+		Bool("tls", config.TLS != nil).
 		Msg("cache client initialized with dynamic address resolution")
 
 	return client, nil
