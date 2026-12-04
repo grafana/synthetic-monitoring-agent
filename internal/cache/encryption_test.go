@@ -273,7 +273,8 @@ func TestMemcachedEncryption(t *testing.T) {
 		require.ErrorIs(t, err, ErrDecryptionFailed)
 	})
 
-	t.Run("key length accounts for the prefix", func(t *testing.T) {
+	t.Run("prefixed key too long", func(t *testing.T) {
+		// memcached rejects keys that are too long once prefixed.
 		longKey := strings.Repeat("k", MaxKeyLength)
 		require.NoError(t, plain.Set(ctx, longKey, value{}, time.Minute))
 		require.NoError(t, plain.Delete(ctx, longKey))

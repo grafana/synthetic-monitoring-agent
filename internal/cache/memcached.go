@@ -190,7 +190,7 @@ func NewMemcachedClient(ctx context.Context, config MemcachedConfig) (*Memcached
 //   - memcached operation fails
 func (c *MemcachedClient) Set(ctx context.Context, key string, value any, expiration time.Duration) error {
 	// Validate key
-	if err := c.validateKey(key); err != nil {
+	if err := validateKey(key); err != nil {
 		return err
 	}
 
@@ -244,7 +244,7 @@ func (c *MemcachedClient) Set(ctx context.Context, key string, value any, expira
 //   - memcached operation fails (other than cache miss)
 func (c *MemcachedClient) Get(ctx context.Context, key string, dest any) error {
 	// Validate key
-	if err := c.validateKey(key); err != nil {
+	if err := validateKey(key); err != nil {
 		return err
 	}
 
@@ -295,7 +295,7 @@ func (c *MemcachedClient) Get(ctx context.Context, key string, dest any) error {
 //   - memcached operation fails (other than cache miss)
 func (c *MemcachedClient) Delete(ctx context.Context, key string) error {
 	// Validate key
-	if err := c.validateKey(key); err != nil {
+	if err := validateKey(key); err != nil {
 		return err
 	}
 
@@ -365,20 +365,6 @@ func (c *MemcachedClient) storageKey(key string) string {
 	}
 
 	return encryptedKeyPrefix + key
-}
-
-// validateKey validates a cache key, taking into account the prefix added
-// when encryption is enabled.
-func (c *MemcachedClient) validateKey(key string) error {
-	if err := validateKey(key); err != nil {
-		return err
-	}
-
-	if storageKey := c.storageKey(key); len(storageKey) > MaxKeyLength {
-		return fmt.Errorf("key length %d exceeds maximum %d", len(key), MaxKeyLength-(len(storageKey)-len(key)))
-	}
-
-	return nil
 }
 
 // validateKey validates a memcached key.
