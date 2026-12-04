@@ -347,13 +347,15 @@ func (c *MemcachedClient) Close() error {
 	return nil
 }
 
-// encryptedKeyPrefix is prepended to the keys of encrypted values.
+// encryptedKeyPrefix is prepended to the keys of encrypted values. The
+// number identifies the storage format, so that it can be changed in the
+// future without old and new agents reading each other's values.
 //
 // Keeping encrypted and unencrypted values under different keys means that
 // agents with and without the encryption key can share the same servers
 // (e.g. during a rollout) without overwriting each other's values or failing
 // to read them: each of them simply doesn't see the other's values.
-const encryptedKeyPrefix = "enc1:"
+const encryptedKeyPrefix = "s1:"
 
 // storageKey returns the key under which the value for key is stored in
 // memcached.
