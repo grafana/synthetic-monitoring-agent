@@ -85,7 +85,21 @@ func TestScenarios(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, files)
 
-	k6s := testhelper.K6Paths(t)
+	// One runner per k6 binary, shared by all scenarios, so that each binary is
+	// executed to find out its version only once instead of once per scenario.
+	type k6Runner struct {
+		name   string
+		runner k6runner.Runner
+	}
+
+	var runners []k6Runner
+
+	for _, k6 := range testhelper.K6Paths(t) {
+		runner, err := k6runner.New(k6runner.RunnerOpts{Uri: k6})
+		require.NoError(t, err)
+
+		runners = append(runners, k6Runner{name: filepath.Base(k6), runner: runner})
+	}
 
 	for _, f := range files {
 		t.Run(strings.TrimSuffix(filepath.Base(f), ".json"), func(t *testing.T) {
@@ -94,14 +108,14 @@ func TestScenarios(t *testing.T) {
 			raw, err := os.ReadFile(f)
 			require.NoError(t, err)
 
-			for _, k6 := range k6s {
-				t.Run(filepath.Base(k6), func(t *testing.T) { runScenario(t, string(raw), k6) })
+			for _, r := range runners {
+				t.Run(r.name, func(t *testing.T) { runScenario(t, string(raw), r.runner) })
 			}
 		})
 	}
 }
 
-func runScenario(t *testing.T, raw, k6 string) {
+func runScenario(t *testing.T, raw string, runner k6runner.Runner) {
 	listeners := []net.Listener{listen(t, "127.0.0.1:0")}
 	pairs := []string{"{{base}}", "http://" + listeners[0].Addr().String()}
 
@@ -131,7 +145,7 @@ func runScenario(t *testing.T, raw, k6 string) {
 		t.Cleanup(s.Close)
 	}
 
-	success, totals := probeOnce(t, &sc.Settings, k6)
+	success, totals := probeOnce(t, &sc.Settings, runner)
 
 	rec.mu.Lock()
 	reqs := rec.reqs
@@ -203,7 +217,7 @@ func (rec *recorder) handler(routes map[string]reply) http.Handler {
 	})
 }
 
-func probeOnce(t *testing.T, settings *sm.MultiHttpSettings, k6 string) (bool, checkTotals) {
+func probeOnce(t *testing.T, settings *sm.MultiHttpSettings, runner k6runner.Runner) (bool, checkTotals) {
 	check := model.Check{Check: sm.Check{
 		Target:   settings.Entries[0].Request.Url,
 		Job:      "scenario",
@@ -213,9 +227,6 @@ func probeOnce(t *testing.T, settings *sm.MultiHttpSettings, k6 string) (bool, c
 
 	ctx, cancel := testhelper.Context(context.Background(), t)
 	t.Cleanup(cancel)
-
-	runner, err := k6runner.New(k6runner.RunnerOpts{Uri: k6})
-	require.NoError(t, err)
 
 	p, err := NewProber(ctx, check, testhelper.Logger(t), runner, http.Header{}, &testhelper.NoopSecretStore{})
 	require.NoError(t, err)
