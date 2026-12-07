@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.72.1](https://github.com/grafana/synthetic-monitoring-agent/compare/v0.72.0...v0.72.1) (2026-12-07)
+
+
+### Fixes
+
+* Remove serving /cmdline ([#2174](https://github.com/grafana/synthetic-monitoring-agent/issues/2174)) ([186986b](https://github.com/grafana/synthetic-monitoring-agent/commit/186986b6037a19eb428027ad4d0c25380f4df2a8))
+
 ## [0.72.0](https://github.com/grafana/synthetic-monitoring-agent/compare/v0.71.1...v0.72.0) (2026-12-01)
 
 
