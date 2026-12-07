@@ -262,7 +262,7 @@ func (r *Repository) binaries() ([]string, error) {
 // runK6Version executes the given binary with `version --json` as arguments, and attempts to parse the output as if it
 // were a k6 version.
 func runK6Version(k6Path string) (*k6Version, error) {
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	cmd := exec.CommandContext(ctx, k6Path, "version", "--json")
