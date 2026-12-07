@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -90,6 +91,7 @@ func run(args []string, stdout io.Writer) error {
 			CacheLocalCapacity        int
 			CacheLocalTTL             time.Duration
 			MemcachedServers          StringList
+			MemcachedTLS              memcachedTLSFlags
 			PushTelemetry             bool
 			MetricsInterval           time.Duration
 
@@ -146,6 +148,11 @@ func run(args []string, stdout io.Writer) error {
 	flags.IntVar(&config.CacheLocalCapacity, "cache-local-capacity", config.CacheLocalCapacity, "maximum number of items in local cache")
 	flags.DurationVar(&config.CacheLocalTTL, "cache-local-ttl", config.CacheLocalTTL, "default TTL for local cache items")
 	flags.Var(&config.MemcachedServers, "memcached-servers", "memcached servers")
+	flags.BoolVar(&config.MemcachedTLS.Enabled, "memcached-tls", config.MemcachedTLS.Enabled, "use TLS for connections to memcached servers")
+	flags.StringVar(&config.MemcachedTLS.CAFile, "memcached-tls-ca-file", config.MemcachedTLS.CAFile, "PEM file with CA certificates used to verify memcached servers (default: system roots)")
+	flags.StringVar(&config.MemcachedTLS.CertFile, "memcached-tls-cert-file", config.MemcachedTLS.CertFile, "PEM client certificate presented to memcached servers; re-read for every new connection")
+	flags.StringVar(&config.MemcachedTLS.KeyFile, "memcached-tls-key-file", config.MemcachedTLS.KeyFile, "PEM private key for -memcached-tls-cert-file; re-read for every new connection")
+	flags.StringVar(&config.MemcachedTLS.ServerName, "memcached-tls-server-name", config.MemcachedTLS.ServerName, "server name verified in every memcached server's certificate; required when -memcached-servers hosts differ (default: their common host)")
 	flags.DurationVar(&config.MetricsInterval, "metrics-push-interval", config.MetricsInterval, "interval between internal metrics push cycles")
 	flags.BoolVar(&config.PushTelemetry, "experimental-push-telemetry", config.PushTelemetry, "enable pushing telemetry to the probe's tenant databases")
 	flags.BoolVar(&config.BrowserPool.Enabled, "browser-pool-enabled", config.BrowserPool.Enabled, "[experimental] use remote browser sessions from an external browser (crocochrome) pool for browser checks instead of a local Chromium; requires -browser-pool-addresses")
@@ -205,6 +212,11 @@ func run(args []string, stdout io.Writer) error {
 	}
 
 	if err := validateBrowserPoolConfig(config.BrowserPool); err != nil {
+		return err
+	}
+
+	memcachedTLS, err := config.MemcachedTLS.config()
+	if err != nil {
 		return err
 	}
 
@@ -281,6 +293,7 @@ func run(args []string, stdout io.Writer) error {
 		ctx,
 		config.CacheType,
 		config.MemcachedServers,
+		memcachedTLS,
 		config.CacheLocalCapacity,
 		config.CacheLocalTTL,
 		&zl,
@@ -637,7 +650,34 @@ func setupGoMemLimit(ratio float64) error {
 	return nil
 }
 
-func setupCache(ctx context.Context, cacheType cache.Kind, memcachedServers []string, localCapacity int, localTTL time.Duration, logger *zerolog.Logger) (cache.Cache, error) {
+type memcachedTLSFlags struct {
+	Enabled    bool
+	CAFile     string
+	CertFile   string
+	KeyFile    string
+	ServerName string
+}
+
+// config returns nil when TLS is disabled. Options without -memcached-tls are
+// rejected so that a partial configuration does not silently run plaintext.
+func (f memcachedTLSFlags) config() (*cache.MemcachedTLSConfig, error) {
+	if !f.Enabled {
+		if f.CAFile != "" || f.CertFile != "" || f.KeyFile != "" || f.ServerName != "" {
+			return nil, errors.New("-memcached-tls-* flags require -memcached-tls")
+		}
+
+		return nil, nil
+	}
+
+	return &cache.MemcachedTLSConfig{
+		CAFile:     f.CAFile,
+		CertFile:   f.CertFile,
+		KeyFile:    f.KeyFile,
+		ServerName: f.ServerName,
+	}, nil
+}
+
+func setupCache(ctx context.Context, cacheType cache.Kind, memcachedServers []string, memcachedTLS *cache.MemcachedTLSConfig, localCapacity int, localTTL time.Duration, logger *zerolog.Logger) (cache.Cache, error) {
 	// Determine effective cache type with auto mode logic:
 	// auto + servers provided -> memcached -> local -> noop
 	// auto + no servers -> local -> noop
@@ -648,6 +688,10 @@ func setupCache(ctx context.Context, cacheType cache.Kind, memcachedServers []st
 		} else {
 			effectiveType = cache.KindLocal
 		}
+	}
+
+	if memcachedTLS != nil && (effectiveType != cache.KindMemcached || len(memcachedServers) == 0) {
+		logger.Warn().Msg("-memcached-tls is set but the memcached cache is not in use; TLS settings are ignored")
 	}
 
 	switch effectiveType {
@@ -661,6 +705,7 @@ func setupCache(ctx context.Context, cacheType cache.Kind, memcachedServers []st
 			Servers: memcachedServers,
 			Logger:  logger.With().Str("subsystem", "cache").Logger(),
 			Timeout: 100 * time.Millisecond,
+			TLS:     memcachedTLS,
 		}
 
 		cacheClient, err := cache.NewMemcachedClient(ctx, cacheConfig)
