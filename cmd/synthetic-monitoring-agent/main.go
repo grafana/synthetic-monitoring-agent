@@ -226,7 +226,7 @@ func run(args []string, stdout io.Writer) error {
 	// variable name previously used in the systemd unit files.
 	//
 	// Using API_TOKEN should be deprecated after March 1st, 2023.
-	config.ApiToken = Secret(stringFromEnv("API_TOKEN", stringFromEnv("SM_AGENT_API_TOKEN", string(config.ApiToken))))
+	config.ApiToken = apiToken(config.ApiToken)
 
 	if config.ApiToken == "" {
 		return fmt.Errorf("invalid API token")
@@ -614,6 +614,12 @@ func validateCIDRs(s string) error {
 	}
 
 	return nil
+}
+
+// apiToken trims surrounding whitespace because tokens are often stored in files or secrets with a trailing
+// newline, which gRPC rejects in the authorization header.
+func apiToken(flagValue Secret) Secret {
+	return Secret(strings.TrimSpace(stringFromEnv("API_TOKEN", stringFromEnv("SM_AGENT_API_TOKEN", string(flagValue)))))
 }
 
 func stringFromEnv(name string, override string) string {

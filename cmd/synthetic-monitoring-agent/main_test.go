@@ -169,3 +169,33 @@ func TestSetupCacheMemcachedTLSIgnored(t *testing.T) {
 		require.NotContains(t, out.String(), warning)
 	})
 }
+
+func TestAPITokenFromEnv(t *testing.T) {
+	testcases := map[string]struct {
+		flag, smAgentEnv, apiEnv string
+		expected                 Secret
+	}{
+		"flag wins":                           {flag: "from-flag", smAgentEnv: "from-sm-env", apiEnv: "from-api-env", expected: "from-flag"},
+		"SM_AGENT_API_TOKEN before API_TOKEN": {smAgentEnv: "from-sm-env", apiEnv: "from-api-env", expected: "from-sm-env"},
+		"API_TOKEN as last resort":            {apiEnv: "from-api-env", expected: "from-api-env"},
+		"trailing newline from a file":        {apiEnv: "from-api-env\n", expected: "from-api-env"},
+		"surrounding whitespace":              {smAgentEnv: " \tfrom-sm-env\r\n", expected: "from-sm-env"},
+		"whitespace-only is empty":            {apiEnv: "\n", expected: ""},
+	}
+
+	for name, tc := range testcases {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("SM_AGENT_API_TOKEN", tc.smAgentEnv)
+			t.Setenv("API_TOKEN", tc.apiEnv)
+			require.Equal(t, tc.expected, apiToken(Secret(tc.flag)))
+		})
+	}
+}
+
+func TestRunRejectsWhitespaceOnlyAPIToken(t *testing.T) {
+	t.Setenv("SM_AGENT_API_TOKEN", "")
+	t.Setenv("API_TOKEN", "\n")
+
+	err := run([]string{"synthetic-monitoring-agent", "-enable-auto-memlimit=false"}, io.Discard)
+	require.EqualError(t, err, "invalid API token")
+}
