@@ -1,6 +1,7 @@
 package cache
 
 import (
+	"context"
 	"crypto/tls"
 	"crypto/x509"
 	"errors"
@@ -8,14 +9,18 @@ import (
 	"net"
 	"os"
 	"strings"
+	"time"
 )
 
 // MemcachedTLSConfig enables TLS for connections to memcached servers.
+//
+// The files are read again for every new connection, so they can be replaced
+// without a restart. Connections already open keep the certificates they were
+// established with.
 type MemcachedTLSConfig struct {
 	// CAFile is a PEM bundle used to verify the server. Empty means the system roots.
 	CAFile string
 	// CertFile is a PEM client certificate, for servers that require client certificates.
-	// It is re-read for every new connection, so it can be replaced without a restart.
 	CertFile string
 	// KeyFile is the PEM private key for CertFile.
 	KeyFile string
@@ -55,24 +60,37 @@ func (c MemcachedTLSConfig) tlsConfig(servers []string) (*tls.Config, error) {
 	case c.CertFile == "" && c.KeyFile != "":
 		return nil, errors.New("client key file set without a cert file")
 	case c.CertFile != "":
-		// Loading once here surfaces a bad path or mismatched pair at startup
-		// rather than on the first cache operation.
-		if _, err := tls.LoadX509KeyPair(c.CertFile, c.KeyFile); err != nil {
+		cert, err := tls.LoadX509KeyPair(c.CertFile, c.KeyFile)
+		if err != nil {
 			return nil, fmt.Errorf("loading client certificate: %w", err)
 		}
 
-		certFile, keyFile := c.CertFile, c.KeyFile
+		// Unlike Certificates, this sends the certificate even when the
+		// server's list of acceptable CAs does not name its issuer, leaving
+		// the decision to the server.
 		cfg.GetClientCertificate = func(*tls.CertificateRequestInfo) (*tls.Certificate, error) {
-			cert, err := tls.LoadX509KeyPair(certFile, keyFile)
-			if err != nil {
-				return nil, fmt.Errorf("loading client certificate: %w", err)
-			}
-
 			return &cert, nil
 		}
 	}
 
 	return cfg, nil
+}
+
+// dialContext returns a dial function that builds the TLS configuration from
+// the files for every new connection.
+func (c MemcachedTLSConfig) dialContext(servers []string, timeout time.Duration) func(ctx context.Context, network, address string) (net.Conn, error) {
+	netDialer := &net.Dialer{Timeout: timeout}
+
+	return func(ctx context.Context, network, address string) (net.Conn, error) {
+		cfg, err := c.tlsConfig(servers)
+		if err != nil {
+			return nil, fmt.Errorf("memcached TLS configuration: %w", err)
+		}
+
+		dialer := &tls.Dialer{NetDialer: netDialer, Config: cfg}
+
+		return dialer.DialContext(ctx, network, address)
+	}
 }
 
 // serverName picks the name to verify. It cannot be derived from the dial

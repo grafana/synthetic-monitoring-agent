@@ -2,7 +2,6 @@ package cache
 
 import (
 	"context"
-	"crypto/tls"
 	"fmt"
 	"net"
 	"strings"
@@ -104,13 +103,11 @@ func NewMemcachedClient(ctx context.Context, config MemcachedConfig) (*Memcached
 		config.RefreshInterval = DefaultRefreshInterval
 	}
 
-	var tlsConfig *tls.Config
-
 	if config.TLS != nil {
-		var err error
-
-		tlsConfig, err = config.TLS.tlsConfig(config.Servers)
-		if err != nil {
+		// Connections only read the files when they are dialed; checking them
+		// here surfaces a bad path or mismatched pair at startup rather than
+		// on the first cache operation.
+		if _, err := config.TLS.tlsConfig(config.Servers); err != nil {
 			return nil, fmt.Errorf("memcached TLS configuration: %w", err)
 		}
 	}
@@ -143,9 +140,8 @@ func NewMemcachedClient(ctx context.Context, config MemcachedConfig) (*Memcached
 	mc.Timeout = config.Timeout
 	mc.MaxIdleConns = config.MaxIdleConns
 
-	if tlsConfig != nil {
-		dialer := &tls.Dialer{NetDialer: &net.Dialer{Timeout: config.Timeout}, Config: tlsConfig}
-		mc.DialContext = dialer.DialContext
+	if config.TLS != nil {
+		mc.DialContext = config.TLS.dialContext(config.Servers, config.Timeout)
 	}
 
 	// Create context for the refresh goroutine

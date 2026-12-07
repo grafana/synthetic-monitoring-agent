@@ -525,7 +525,7 @@ func TestMemcachedTLSRereadsClientCert(t *testing.T) {
 	require.Equal(t, []*big.Int{p.clientA1.serial, p.clientA2.serial}, srv.handshakeSerials())
 }
 
-func TestMemcachedTLSUnreadableClientCertFailsHandshake(t *testing.T) {
+func TestMemcachedTLSUnreadableClientCertFailsDial(t *testing.T) {
 	p := newPKI(t)
 	srv := startFakeMemcached(t, p.serverTLSConfig(t))
 
@@ -541,6 +541,52 @@ func TestMemcachedTLSUnreadableClientCertFailsHandshake(t *testing.T) {
 
 	err := client.Get(t.Context(), "k", &got)
 	require.ErrorContains(t, err, "loading client certificate")
+	require.Empty(t, srv.handshakeSerials())
+}
+
+func TestMemcachedTLSRereadsCAFile(t *testing.T) {
+	p := newPKI(t)
+	srv := startFakeMemcached(t, p.serverTLSConfig(t))
+
+	// Start out trusting a CA that did not sign the server certificate.
+	caFile := writeFile(t, p.dir, "ca.crt", p.caB.certPEM)
+	client := newTLSTestClient(t, srv.port, &MemcachedTLSConfig{
+		CAFile:   caFile,
+		CertFile: p.certA1File,
+		KeyFile:  p.keyA1File,
+	})
+
+	var got string
+
+	require.ErrorContains(t, client.Get(t.Context(), "k", &got), "certificate signed by unknown authority")
+
+	// A failed handshake leaves no pooled connection, so the next operation
+	// dials again and must see the replaced CA file.
+	writeFile(t, p.dir, "ca.crt", p.caA.certPEM)
+
+	require.NoError(t, client.Set(t.Context(), "k", "v", time.Minute))
+	require.NoError(t, client.Get(t.Context(), "k", &got))
+	require.Equal(t, "v", got)
+	require.Equal(t, []*big.Int{p.clientA1.serial}, srv.handshakeSerials())
+}
+
+func TestMemcachedTLSUnreadableCAFileFailsDial(t *testing.T) {
+	p := newPKI(t)
+	srv := startFakeMemcached(t, p.serverTLSConfig(t))
+
+	caFile := writeFile(t, p.dir, "ca.crt", p.caA.certPEM)
+	client := newTLSTestClient(t, srv.port, &MemcachedTLSConfig{
+		CAFile:   caFile,
+		CertFile: p.certA1File,
+		KeyFile:  p.keyA1File,
+	})
+
+	writeFile(t, p.dir, "ca.crt", []byte("garbage"))
+
+	var got string
+
+	err := client.Get(t.Context(), "k", &got)
+	require.ErrorContains(t, err, "no certificates found in CA file")
 	require.Empty(t, srv.handshakeSerials())
 }
 
@@ -687,15 +733,28 @@ func TestMemcachedTLSConfigTrust(t *testing.T) {
 		require.True(t, want.Equal(cfg.RootCAs))
 	})
 
-	t.Run("client certificate is loaded per handshake", func(t *testing.T) {
-		cfg, err := MemcachedTLSConfig{CertFile: p.certA1File, KeyFile: p.keyA1File}.tlsConfig([]string{"localhost:1"})
+	t.Run("client certificate is read when the config is built", func(t *testing.T) {
+		dir := t.TempDir()
+		certFile, keyFile := p.clientA1.writeTo(t, dir, "client")
+		c := MemcachedTLSConfig{CertFile: certFile, KeyFile: keyFile}
+
+		cfg, err := c.tlsConfig([]string{"localhost:1"})
 		require.NoError(t, err)
 		require.Empty(t, cfg.Certificates)
 		require.NotNil(t, cfg.GetClientCertificate)
 
+		p.clientA2.writeTo(t, dir, "client")
+
 		cert, err := cfg.GetClientCertificate(&tls.CertificateRequestInfo{})
 		require.NoError(t, err)
 		require.Equal(t, p.clientA1.tlsCertificate(t).Certificate, cert.Certificate)
+
+		cfg, err = c.tlsConfig([]string{"localhost:1"})
+		require.NoError(t, err)
+
+		cert, err = cfg.GetClientCertificate(&tls.CertificateRequestInfo{})
+		require.NoError(t, err)
+		require.Equal(t, p.clientA2.tlsCertificate(t).Certificate, cert.Certificate)
 	})
 }
 
