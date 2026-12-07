@@ -1,0 +1,142 @@
+{
+  "description": "JSONPath filters that compare two missing members, or a member with the null literal; the first match, hit or ctl, shows whether the first element matched.",
+  "settings": {
+    "entries": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/items"
+        },
+        "variables": [
+          {
+            "type": 0,
+            "name": "q1",
+            "expression": "$.q1[?(@.x===@.y)].id"
+          },
+          {
+            "type": 0,
+            "name": "q2",
+            "expression": "$.q2[?(@.x!=@.y)].id"
+          },
+          {
+            "type": 0,
+            "name": "q3",
+            "expression": "$.q3[?(@.x!==@.y)].id"
+          },
+          {
+            "type": 0,
+            "name": "q4",
+            "expression": "$.q4[?(@.x!=null)].id"
+          },
+          {
+            "type": 0,
+            "name": "q5",
+            "expression": "$.q5[?(@.v==null)].id"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/items"
+        },
+        "variables": [
+          {
+            "type": 0,
+            "name": "q6",
+            "expression": "$.q6[?(@.v===null)].id"
+          },
+          {
+            "type": 0,
+            "name": "q7",
+            "expression": "$.q7[?(@.v!=null)].id"
+          },
+          {
+            "type": 0,
+            "name": "q8",
+            "expression": "$.q8[?(@.v!==null)].id"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/report",
+          "headers": [
+            {
+              "name": "X-Example-Q1",
+              "value": "${q1}"
+            },
+            {
+              "name": "X-Example-Q2",
+              "value": "${q2}"
+            },
+            {
+              "name": "X-Example-Q3",
+              "value": "${q3}"
+            },
+            {
+              "name": "X-Example-Q4",
+              "value": "${q4}"
+            },
+            {
+              "name": "X-Example-Q5",
+              "value": "${q5}"
+            },
+            {
+              "name": "X-Example-Q6",
+              "value": "${q6}"
+            },
+            {
+              "name": "X-Example-Q7",
+              "value": "${q7}"
+            },
+            {
+              "name": "X-Example-Q8",
+              "value": "${q8}"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "routes": {
+    "GET /items": {
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "{\"q1\":[{\"id\":\"hit\"},{\"id\":\"ctl\",\"x\":1,\"y\":1}],\"q2\":[{\"id\":\"hit\"},{\"id\":\"ctl\",\"x\":1,\"y\":2}],\"q3\":[{\"id\":\"hit\"},{\"id\":\"ctl\",\"x\":1,\"y\":2}],\"q4\":[{\"id\":\"hit\"},{\"id\":\"ctl\",\"x\":1}],\"q5\":[{\"id\":\"hit\",\"v\":null},{\"id\":\"ctl\"}],\"q6\":[{\"id\":\"hit\",\"v\":null},{\"id\":\"ctl\",\"v\":0}],\"q7\":[{\"id\":\"hit\",\"v\":null},{\"id\":\"ctl\",\"v\":0}],\"q8\":[{\"id\":\"hit\",\"v\":null},{\"id\":\"ctl\",\"v\":0}]}"
+    },
+    "GET /report": {
+      "body": "ok"
+    }
+  },
+  "expect": {
+    "success": true,
+    "checks": {
+      "pass": 0,
+      "fail": 0
+    },
+    "requests": [
+      {
+        "route": "GET /items"
+      },
+      {
+        "route": "GET /items"
+      },
+      {
+        "route": "GET /report",
+        "headers": {
+          "X-Example-Q1": "hit",
+          "X-Example-Q2": "ctl",
+          "X-Example-Q3": "ctl",
+          "X-Example-Q4": "ctl",
+          "X-Example-Q5": "hit",
+          "X-Example-Q6": "hit",
+          "X-Example-Q7": "ctl",
+          "X-Example-Q8": "ctl"
+        }
+      }
+    ]
+  }
+}

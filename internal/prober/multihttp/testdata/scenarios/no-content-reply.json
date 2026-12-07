@@ -1,0 +1,31 @@
+{
+  "description": "A 204 reply has no body, so a body assertion on it fails and stops the run.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "DELETE", "url": "{{base}}/sessions/current"},
+        "checks": [
+          {"type": 0, "subject": 2, "condition": 2, "value": "204"},
+          {"type": 0, "subject": 3, "condition": 1, "value": "error"}
+        ]
+      }
+    ]
+  },
+  "routes": {
+    "DELETE /sessions/current": {"status": 204}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 1, "fail": 1},
+    "requests": [
+      {"route": "DELETE /sessions/current"}
+    ]
+  },
+  "expectNative": {
+    "success": true,
+    "checks": {"pass": 2, "fail": 0},
+    "requests": [
+      {"route": "DELETE /sessions/current"}
+    ]
+  }
+}
