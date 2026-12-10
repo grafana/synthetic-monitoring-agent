@@ -55,7 +55,7 @@ jobs:
           - /var/run/docker.sock:/var/run/docker.sock:ro
 
     container:
-      image: ghcr.io/grafana/grafana-build-tools:v2.2.0@sha256:74c369569e4b2faf9b2f704694be7bad381b2e9c4694ee9be68e3bb88234ef56
+      image: ghcr.io/grafana/grafana-build-tools:v2.2.1@sha256:be3dc3097624417d507867662e19ded22fb0cfa198607fa67a0c8b089a05e0ac
       volumes:
         # This works as long as we are using self-hosted runners.
         #
