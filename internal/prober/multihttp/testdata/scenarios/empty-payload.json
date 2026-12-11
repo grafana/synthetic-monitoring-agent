@@ -1,0 +1,131 @@
+{
+  "description": "Requests with a body whose payload is empty: POST and PUT send it chunked, DELETE and GET send no body.",
+  "settings": {
+    "entries": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "{{base}}/notes",
+          "body": {
+            "contentType": "text/plain",
+            "payload": ""
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "PUT",
+          "url": "{{base}}/notes",
+          "body": {
+            "contentType": "text/plain",
+            "payload": ""
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "DELETE",
+          "url": "{{base}}/notes",
+          "body": {
+            "contentType": "text/plain",
+            "payload": ""
+          }
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/notes",
+          "body": {
+            "contentType": "text/plain",
+            "payload": ""
+          }
+        }
+      }
+    ]
+  },
+  "routes": {
+    "POST /notes": {
+      "body": "ok"
+    },
+    "PUT /notes": {
+      "body": "ok"
+    },
+    "DELETE /notes": {
+      "body": "ok"
+    },
+    "GET /notes": {
+      "body": "ok"
+    }
+  },
+  "expect": {
+    "success": true,
+    "checks": {
+      "pass": 0,
+      "fail": 0
+    },
+    "requests": [
+      {
+        "route": "POST /notes",
+        "headers": {
+          "Content-Type": "text/plain",
+          "Transfer-Encoding": "chunked"
+        }
+      },
+      {
+        "route": "PUT /notes",
+        "headers": {
+          "Content-Type": "text/plain",
+          "Transfer-Encoding": "chunked"
+        }
+      },
+      {
+        "route": "DELETE /notes",
+        "headers": {
+          "Content-Type": "text/plain"
+        }
+      },
+      {
+        "route": "GET /notes",
+        "headers": {
+          "Content-Type": "text/plain"
+        }
+      }
+    ]
+  },
+  "expectNative": {
+    "success": true,
+    "checks": {
+      "pass": 0,
+      "fail": 0
+    },
+    "requests": [
+      {
+        "route": "POST /notes",
+        "headers": {
+          "Content-Type": "text/plain",
+          "Content-Length": "0"
+        }
+      },
+      {
+        "route": "PUT /notes",
+        "headers": {
+          "Content-Type": "text/plain",
+          "Content-Length": "0"
+        }
+      },
+      {
+        "route": "DELETE /notes",
+        "headers": {
+          "Content-Type": "text/plain"
+        }
+      },
+      {
+        "route": "GET /notes",
+        "headers": {
+          "Content-Type": "text/plain"
+        }
+      }
+    ]
+  }
+}

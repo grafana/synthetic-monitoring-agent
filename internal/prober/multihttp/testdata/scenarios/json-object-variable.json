@@ -1,0 +1,119 @@
+{
+  "description": "JSONPath variables that hold an array and an object are sent and compared as their JS text: elements joined with a comma, and [object Object].",
+  "settings": {
+    "entries": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/cart"
+        },
+        "variables": [
+          {
+            "type": 0,
+            "name": "items",
+            "expression": "$.items"
+          },
+          {
+            "type": 0,
+            "name": "owner",
+            "expression": "$.owner"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "POST",
+          "url": "{{base}}/cart/check",
+          "headers": [
+            {
+              "name": "X-Example-Owner",
+              "value": "${owner}"
+            }
+          ],
+          "queryFields": [
+            {
+              "name": "items",
+              "value": "${items}"
+            }
+          ],
+          "body": {
+            "contentType": "application/json",
+            "payload": "eyJvd25lciI6JHtvd25lcn0sIml0ZW1zIjoke2l0ZW1zfX0="
+          }
+        },
+        "checks": [
+          {
+            "type": 1,
+            "condition": 2,
+            "expression": "$.owner",
+            "value": "${owner}"
+          },
+          {
+            "type": 1,
+            "condition": 3,
+            "expression": "$.items",
+            "value": "${items}"
+          }
+        ]
+      }
+    ]
+  },
+  "routes": {
+    "GET /cart": {
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "{\"items\":[1,2],\"owner\":{\"id\":7}}"
+    },
+    "POST /cart/check": {
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "{\"items\":[1,2,3],\"owner\":{\"id\":7}}"
+    }
+  },
+  "expect": {
+    "success": true,
+    "checks": {
+      "pass": 2,
+      "fail": 0
+    },
+    "requests": [
+      {
+        "route": "GET /cart"
+      },
+      {
+        "route": "POST /cart/check",
+        "headers": {
+          "X-Example-Owner": "[object Object]"
+        },
+        "query": {
+          "items": "1,2"
+        },
+        "body": "{\"owner\":[object Object],\"items\":1,2}"
+      }
+    ]
+  },
+  "expectNative": {
+    "success": false,
+    "checks": {
+      "pass": 1,
+      "fail": 1
+    },
+    "requests": [
+      {
+        "route": "GET /cart"
+      },
+      {
+        "route": "POST /cart/check",
+        "headers": {
+          "X-Example-Owner": "{\"id\":7}"
+        },
+        "query": {
+          "items": "[1,2]"
+        },
+        "body": "{\"owner\":{\"id\":7},\"items\":[1,2]}"
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "description": "A gzip reply whose Content-Encoding names an unknown encoding before gzip, which is skipped.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/report"},
+        "checks": [{"type": 0, "subject": 3, "condition": 2, "value": "mixed reply ok"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /report": {"headers": {"Content-Type": "text/plain", "Content-Encoding": "x-squash, gzip"}, "base64": "H4sIAAAAAAAA/wAOAPH/bWl4ZWQgcmVwbHkgb2sDALa5pkwOAAAA"}
+  },
+  "expect": {
+    "success": true,
+    "checks": {"pass": 1, "fail": 0},
+    "requests": [
+      {"route": "GET /report"}
+    ]
+  }
+}

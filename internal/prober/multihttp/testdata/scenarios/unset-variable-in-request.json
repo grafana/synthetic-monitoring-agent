@@ -28,5 +28,10 @@
         "body": "ref-undefined"
       }
     ]
+  },
+  "expectNative": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": []
   }
 }

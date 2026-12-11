@@ -1,0 +1,34 @@
+{
+  "description": "A regex variable that matches nothing is used in the URL of the next request.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/profile"},
+        "variables": [{"type": 1, "name": "nickname", "expression": "nick=(\\w+)"}]
+      },
+      {
+        "request": {"method": "GET", "url": "{{base}}/greeting/${nickname}"},
+        "checks": [{"type": 0, "subject": 2, "condition": 2, "value": "200"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /profile": {"body": "id=u-1"},
+    "GET /greeting/null": {"body": "hello"}
+  },
+  "expect": {
+    "success": true,
+    "checks": {"pass": 1, "fail": 0},
+    "requests": [
+      {"route": "GET /profile"},
+      {"route": "GET /greeting/null"}
+    ]
+  },
+  "expectNative": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": [
+      {"route": "GET /profile"}
+    ]
+  }
+}

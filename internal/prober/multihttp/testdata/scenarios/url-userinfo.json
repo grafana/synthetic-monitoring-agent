@@ -1,0 +1,63 @@
+{
+  "description": "A final URL with a user name and password, built from a saved host, sends them as basic authentication.",
+  "settings": {
+    "entries": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/where"
+        },
+        "variables": [
+          {
+            "type": 1,
+            "name": "host",
+            "expression": "//([^\"/]+)"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "http://demo:example@${host}/whoami"
+        },
+        "checks": [
+          {
+            "type": 0,
+            "subject": 2,
+            "condition": 2,
+            "value": "200"
+          }
+        ]
+      }
+    ]
+  },
+  "routes": {
+    "GET /where": {
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "{\"base\":\"{{base}}\"}"
+    },
+    "GET /whoami": {
+      "body": "ok"
+    }
+  },
+  "expect": {
+    "success": true,
+    "checks": {
+      "pass": 1,
+      "fail": 0
+    },
+    "requests": [
+      {
+        "route": "GET /where"
+      },
+      {
+        "route": "GET /whoami",
+        "headers": {
+          "Authorization": "Basic ZGVtbzpleGFtcGxl"
+        }
+      }
+    ]
+  }
+}
