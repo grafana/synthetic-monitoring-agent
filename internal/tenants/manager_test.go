@@ -71,13 +71,9 @@ func TestTenantManagerGetTenant(t *testing.T) {
 	maxCacheExpirationTime := cacheExpirationTime + time.Duration(defaultCacheJitter*float64(cacheExpirationTime))
 	logger := zerolog.New(zerolog.NewTestWriter(t))
 
-	// Create a local cache for testing
-	// Use DefaultTTL = 0 to disable automatic expiration, allowing us to test
-	// the stale data fallback behavior (ValidUntil is checked manually)
 	localCache, err := cache.NewLocal(cache.LocalConfig{
 		MaxCapacity:     100,
 		InitialCapacity: 10,
-		DefaultTTL:      0, // Disable automatic expiration
 		Logger:          logger,
 	})
 	require.NoError(t, err)
@@ -172,6 +168,59 @@ func TestTenantManagerGetTenant(t *testing.T) {
 	require.NotNil(t, tenant)
 	require.Equal(t, 1, tc.requestCount[t3.Id])
 	require.Equal(t, t3, *tenant)
+}
+
+// TestTenantManagerOutlivesLocalCacheTTL mirrors production defaults scaled
+// down: the local cache default TTL is shorter than the tenant timeout.
+func TestTenantManagerOutlivesLocalCacheTTL(t *testing.T) {
+	tc := testTenantsClient{
+		tenants:      map[int64]sm.Tenant{1: makeTenant(1)},
+		requestCount: make(map[int64]int),
+	}
+
+	ctx := t.Context()
+	logger := zerolog.New(zerolog.NewTestWriter(t))
+
+	localCache, err := cache.NewLocal(cache.LocalConfig{
+		MaxCapacity: 100,
+		DefaultTTL:  100 * time.Millisecond,
+		Logger:      logger,
+	})
+	require.NoError(t, err)
+
+	defer localCache.Close()
+
+	timeout := 300 * time.Millisecond
+	tenantCh := make(chan sm.Tenant)
+	tm := NewManager(ctx, &tc, tenantCh, timeout, localCache, logger)
+
+	for range 2 {
+		_, err = tm.GetTenant(ctx, &sm.TenantInfo{Id: 1})
+		require.NoError(t, err)
+	}
+
+	tenantCh <- makeTenant(2)
+
+	// Past the local cache TTL, still within the tenant timeout.
+	time.Sleep(150 * time.Millisecond)
+
+	for _, id := range []int64{1, 2} {
+		_, err = tm.GetTenant(ctx, &sm.TenantInfo{Id: id})
+		require.NoError(t, err)
+	}
+
+	require.Equal(t, 1, tc.requestCount[1], "fetched tenant should be served from cache")
+	require.Equal(t, 0, tc.requestCount[2], "pushed tenant should be served from cache")
+
+	// Past the tenant timeout, with the API down.
+	time.Sleep(timeout + time.Duration(defaultCacheJitter*float64(timeout)))
+
+	tc.err = errors.New("api down")
+
+	tenant, err := tm.GetTenant(ctx, &sm.TenantInfo{Id: 1})
+	require.NoError(t, err, "expected stale tenant while the API is down")
+	require.Equal(t, 2, tc.requestCount[1])
+	require.Equal(t, tc.tenants[1], *tenant)
 }
 
 func TestCalculateValidUntil(t *testing.T) {
