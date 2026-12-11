@@ -122,6 +122,7 @@ func verifyProberMetrics(
 		prober,
 		check.Target,
 		timeout,
+		timeout,
 		nil,
 		summaries,
 		histograms,
@@ -296,6 +297,7 @@ func TestHTTPTimeoutTelemetryContract(t *testing.T) {
 		context.Background(),
 		p,
 		check.Target,
+		timeout,
 		timeout,
 		nil,
 		make(map[uint64]prometheus.Summary),
@@ -3440,5 +3442,34 @@ func TestHTTPCheckLogTimestampsAreNonDecreasing(t *testing.T) {
 				i, entries[i].Line,
 			)
 		}
+	}
+}
+
+func TestBeginningCheckLogsConfiguredTimeout(t *testing.T) {
+	for _, checkType := range []sm.CheckType{sm.CheckTypeHttp, sm.CheckTypeScripted, sm.CheckTypeMultiHttp, sm.CheckTypeBrowser} {
+		t.Run(checkType.String(), func(t *testing.T) {
+			check := sm.GetCheckInstance(checkType)
+			check.Timeout = 15000
+			check.Frequency = 60000
+			s := Scraper{
+				checkName: "test", target: check.Target, logger: testhelper.Logger(t), prober: testProber{},
+				labelsLimiter: testLabelsLimiter{maxMetricLabels: 20, maxLogLabels: 15},
+				labellingMode: testLabellingMode{}, summaries: make(map[uint64]prometheus.Summary),
+				histograms: make(map[uint64]prometheus.Histogram), check: model.Check{Check: check},
+				probe: sm.Probe{Name: "probe", Region: "region"},
+			}
+			data, _, err := s.collectData(context.Background(), time.Now())
+			require.NoError(t, err)
+			found := false
+			for _, stream := range data.Streams() {
+				for _, entry := range stream.Entries {
+					if strings.Contains(entry.Line, `msg="Beginning check"`) {
+						found = true
+						require.Contains(t, entry.Line, "timeout_seconds=15")
+					}
+				}
+			}
+			require.True(t, found, "missing beginning check log")
+		})
 	}
 }
