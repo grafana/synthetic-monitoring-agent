@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.73.1](https://github.com/grafana/synthetic-monitoring-agent/compare/v0.73.0...v0.73.1) (2026-12-14)
+
+
+### Miscellaneous Chores
+
+* Update module golang.org/x/net to v0.64.0 [SECURITY] ([#2186](https://github.com/grafana/synthetic-monitoring-agent/issues/2186)) ([af02677](https://github.com/grafana/synthetic-monitoring-agent/commit/af0267708448774ce0f47a2a25f3a81b1c77b538))
+
 ## [0.73.0](https://github.com/grafana/synthetic-monitoring-agent/compare/v0.72.1...v0.73.0) (2026-12-11)
 
 
