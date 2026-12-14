@@ -647,6 +647,7 @@ func (s Scraper) collectDataWith(ctx context.Context, t time.Time, clock scrapeC
 		s.prober,
 		target,
 		timeout,
+		time.Duration(s.check.Timeout)*time.Millisecond,
 		checkInfoLabels,
 		s.summaries, s.histograms,
 		sl,
@@ -785,6 +786,7 @@ func getProbeMetrics(
 	prober prober.Prober,
 	target string,
 	timeout time.Duration,
+	checkTimeout time.Duration,
 	checkInfoLabels map[string]string,
 	summaries map[uint64]prometheus.Summary,
 	histograms map[uint64]prometheus.Histogram,
@@ -795,7 +797,7 @@ func getProbeMetrics(
 ) (bool, []*dto.MetricFamily, error) {
 	registry := prometheus.NewRegistry()
 
-	success := runProber(ctx, prober, target, timeout, registry, checkInfoLabels, logger, executionID, clock)
+	success := runProber(ctx, prober, target, timeout, checkTimeout, registry, checkInfoLabels, logger, executionID, clock)
 
 	mfs, err := registry.Gather()
 	if err != nil {
@@ -823,6 +825,7 @@ func runProber(
 	prober prober.Prober,
 	target string,
 	timeout time.Duration,
+	checkTimeout time.Duration,
 	registry *prometheus.Registry,
 	checkInfoLabels map[string]string,
 	logger kitlog.Logger,
@@ -834,7 +837,7 @@ func runProber(
 	// The begin log needs no explicit time: the wrapper `ts` valuer already
 	// stamps it at the stamper's start time (logical event time for the
 	// collector, wall-clock now for the scheduled scraper).
-	_ = level.Info(logger).Log("msg", "Beginning check", "type", prober.Name(), "timeout_seconds", timeout.Seconds())
+	_ = level.Info(logger).Log("msg", "Beginning check", "type", prober.Name(), "timeout_seconds", checkTimeout.Seconds())
 
 	checkCtx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
