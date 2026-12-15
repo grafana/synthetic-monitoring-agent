@@ -2861,6 +2861,42 @@ func mergeMaps(mmaps ...map[string]string) map[string]string {
 	return out
 }
 
+// TestGetDerivedMetricsDifferentLabelNames covers source series with different label names, such
+// as a multihttp entry with a proto label and a later one that had a request error.
+func TestGetDerivedMetricsDifferentLabelNames(t *testing.T) {
+	str, num := func(s string) *string { return &s }, func(f float64) *float64 { return &f }
+	mf := &dto.MetricFamily{
+		Name: str("probe_http_total_duration_seconds"),
+		Type: dto.MetricType_GAUGE.Enum(),
+		Metric: []*dto.Metric{
+			{Label: []*dto.LabelPair{{Name: str("name"), Value: str("0")}, {Name: str("proto"), Value: str("HTTP/1.1")}}, Gauge: &dto.Gauge{Value: num(0.1)}},
+			{Label: []*dto.LabelPair{{Name: str("name"), Value: str("1")}}, Gauge: &dto.Gauge{Value: num(0.2)}},
+		},
+	}
+
+	registry := prometheus.NewRegistry()
+	require.NoError(t, getDerivedMetrics([]*dto.MetricFamily{mf}, map[uint64]prometheus.Summary{}, map[uint64]prometheus.Histogram{}, registry, false))
+
+	mfs, err := registry.Gather()
+	require.NoError(t, err)
+	require.Len(t, mfs, 1)
+	require.Equal(t, "probe_http_total_all_duration_seconds", mfs[0].GetName())
+	require.Len(t, mfs[0].GetMetric(), 2)
+}
+
+// TestExtractLogsLongLine covers a log line longer than the 64 KiB default of the logfmt decoder,
+// which must not drop it or the lines after it.
+func TestExtractLogsLongLine(t *testing.T) {
+	long := strings.Repeat("a", 100<<10)
+	logs := []byte(`ts=2026-01-01T00:00:00Z msg=` + long + "\nts=2026-01-01T00:00:01Z msg=next\n")
+
+	streams := Scraper{}.extractLogs(time.Now(), logs, nil, nil)
+	require.Len(t, streams, 1)
+	require.Len(t, streams[0].Entries, 2)
+	require.Equal(t, "msg="+long+"\n", streams[0].Entries[0].Line)
+	require.Equal(t, "msg=next\n", streams[0].Entries[1].Line)
+}
+
 func TestTruncateLabelValue(t *testing.T) {
 	testcases := map[string]struct {
 		length         int

@@ -1,0 +1,21 @@
+{
+  "description": "A reply whose Content-Encoding the probe does not know keeps its body as sent.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/report"},
+        "checks": [{"type": 0, "subject": 3, "condition": 2, "value": "plain reply ok"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /report": {"headers": {"Content-Type": "text/plain", "Content-Encoding": "x-squash"}, "body": "plain reply ok"}
+  },
+  "expect": {
+    "success": true,
+    "checks": {"pass": 1, "fail": 0},
+    "requests": [
+      {"route": "GET /report"}
+    ]
+  }
+}

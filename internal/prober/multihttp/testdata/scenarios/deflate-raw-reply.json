@@ -1,0 +1,21 @@
+{
+  "description": "A deflate reply as raw deflate data, without the zlib wrapper, so the run stops before any assertion.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/report"},
+        "checks": [{"type": 0, "subject": 3, "condition": 2, "value": "raw deflate reply ok"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /report": {"headers": {"Content-Type": "text/plain", "Content-Encoding": "deflate"}, "base64": "ABQA6/9yYXcgZGVmbGF0ZSByZXBseSBvawMA"}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": [
+      {"route": "GET /report"}
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "description": "An address in the blocked range of the probe is never dialled, so the only step fails with a request error.",
+  "settings": {
+    "entries": [
+      {"request": {"method": "GET", "url": "http://10.0.0.1/health"}}
+    ]
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": []
+  }
+}

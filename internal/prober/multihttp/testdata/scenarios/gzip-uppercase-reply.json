@@ -1,0 +1,28 @@
+{
+  "description": "A gzip reply whose Content-Encoding is in upper case, which k6 leaves undecoded.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/report"},
+        "checks": [{"type": 0, "subject": 3, "condition": 2, "value": "upper case reply ok"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /report": {"headers": {"Content-Type": "text/plain", "Content-Encoding": "GZIP"}, "base64": "H4sIAAAAAAAA/wATAOz/dXBwZXIgY2FzZSByZXBseSBvawMAUhdjtRMAAAA="}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 1},
+    "requests": [
+      {"route": "GET /report"}
+    ]
+  },
+  "expectNative": {
+    "success": true,
+    "checks": {"pass": 1, "fail": 0},
+    "requests": [
+      {"route": "GET /report"}
+    ]
+  }
+}

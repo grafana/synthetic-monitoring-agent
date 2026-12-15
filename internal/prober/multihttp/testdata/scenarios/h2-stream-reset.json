@@ -1,0 +1,21 @@
+{
+  "description": "One HTTP/2 request whose stream the server resets fails with a request error.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{h2}}/reset"},
+        "checks": [{"type": 0, "subject": 2, "condition": 2, "value": "200"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /reset": {"abort": true}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": [
+      {"route": "GET /reset"}
+    ]
+  }
+}

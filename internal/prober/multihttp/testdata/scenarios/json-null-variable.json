@@ -1,0 +1,105 @@
+{
+  "description": "A JSONPath variable whose value is JSON null is sent as the text null, but an assertion value that uses it fails as if it had no value.",
+  "settings": {
+    "entries": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/profile"
+        },
+        "variables": [
+          {
+            "type": 0,
+            "name": "nick",
+            "expression": "$.nickname"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "POST",
+          "url": "{{base}}/greet/${nick}",
+          "headers": [
+            {
+              "name": "X-Example-Nick",
+              "value": "${nick}"
+            }
+          ],
+          "queryFields": [
+            {
+              "name": "nick",
+              "value": "${nick}"
+            }
+          ],
+          "body": {
+            "contentType": "application/json",
+            "payload": "eyJuaWNrIjoiJHtuaWNrfSJ9"
+          }
+        },
+        "checks": [
+          {
+            "type": 0,
+            "subject": 3,
+            "condition": 6,
+            "value": "${nick}"
+          }
+        ]
+      }
+    ]
+  },
+  "routes": {
+    "GET /profile": {
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "{\"id\":\"u-7\",\"nickname\":null}"
+    },
+    "POST /greet/null": {
+      "body": "hello null"
+    }
+  },
+  "expect": {
+    "success": false,
+    "checks": {
+      "pass": 0,
+      "fail": 1
+    },
+    "requests": [
+      {
+        "route": "GET /profile"
+      },
+      {
+        "route": "POST /greet/null",
+        "headers": {
+          "X-Example-Nick": "null"
+        },
+        "query": {
+          "nick": "null"
+        },
+        "body": "{\"nick\":\"null\"}"
+      }
+    ]
+  },
+  "expectNative": {
+    "success": true,
+    "checks": {
+      "pass": 1,
+      "fail": 0
+    },
+    "requests": [
+      {
+        "route": "GET /profile"
+      },
+      {
+        "route": "POST /greet/null",
+        "headers": {
+          "X-Example-Nick": "null"
+        },
+        "query": {
+          "nick": "null"
+        },
+        "body": "{\"nick\":\"null\"}"
+      }
+    ]
+  }
+}

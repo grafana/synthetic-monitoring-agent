@@ -1,0 +1,13 @@
+{
+  "description": "A host under cluster.local is blocked before its name is resolved, so the only step fails with a request error.",
+  "settings": {
+    "entries": [
+      {"request": {"method": "GET", "url": "http://api.cluster.local/health"}}
+    ]
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": []
+  }
+}

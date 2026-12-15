@@ -1,0 +1,83 @@
+{
+  "description": "JSONPath filters in forms the dialect does not list, a method call and a conditional, still select elements.",
+  "settings": {
+    "entries": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/items"
+        },
+        "variables": [
+          {
+            "type": 0,
+            "name": "m",
+            "expression": "$.items[?(@.name.startsWith('t'))].name"
+          },
+          {
+            "type": 0,
+            "name": "c",
+            "expression": "$.items[?(@.name=='one'?false:true)].name"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/report",
+          "headers": [
+            {
+              "name": "X-Example-M",
+              "value": "${m}"
+            },
+            {
+              "name": "X-Example-C",
+              "value": "${c}"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "routes": {
+    "GET /items": {
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "{\"items\":[{\"name\":\"one\"},{\"name\":\"two\"}]}"
+    },
+    "GET /report": {
+      "body": "ok"
+    }
+  },
+  "expect": {
+    "success": true,
+    "checks": {
+      "pass": 0,
+      "fail": 0
+    },
+    "requests": [
+      {
+        "route": "GET /items"
+      },
+      {
+        "route": "GET /report",
+        "headers": {
+          "X-Example-M": "two",
+          "X-Example-C": "two"
+        }
+      }
+    ]
+  },
+  "expectNative": {
+    "success": false,
+    "checks": {
+      "pass": 0,
+      "fail": 0
+    },
+    "requests": [
+      {
+        "route": "GET /items"
+      }
+    ]
+  }
+}
