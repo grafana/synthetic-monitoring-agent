@@ -357,3 +357,37 @@ jobs:
             commit=${{ github.sha }}
             commit_author=${{ github.actor }}
             commit_link=${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+
+  # Record the version of this release for the combined release workflow in
+  # grafana/synthetic-monitoring, with a repository_dispatch event that makes it
+  # open a pull request. Deploying is done by that workflow, once its release
+  # is merged.
+  notify-release:
+    name: notify release
+    needs:
+      - preflight
+      - validate
+      - publish_images
+    if: ${{ always() && inputs.mode == 'prod' && needs.publish_images.result == 'success' && needs.validate.result == 'success' && needs.preflight.result == 'success' }}
+    runs-on: github-hosted-ubuntu-x64-small
+    permissions:
+      contents: read
+      id-token: write # needed for create-github-app-token
+    steps:
+      - name: Get GitHub App token
+        id: get-github-app-token
+        uses: grafana/shared-workflows/actions/create-github-app-token@5bbb526b1728ca57fbe1750c4c27ab6ab06171c2 # create-github-app-token/v1.0
+        with:
+          github_app: sm-release-app
+          permission_set: notify-release
+
+      - name: Update versions
+        env:
+          GH_TOKEN: ${{ steps.get-github-app-token.outputs.token }}
+          COMPONENT: agent
+          VERSION: ${{ github.ref_name }}
+        run: |
+          gh api --method POST repos/grafana/synthetic-monitoring/dispatches \
+            -f event_type=update-versions \
+            -f "client_payload[component]=$COMPONENT" \
+            -f "client_payload[version]=$VERSION"
