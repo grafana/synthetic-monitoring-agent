@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.73.1](https://github.com/grafana/synthetic-monitoring-agent/compare/v0.73.0...v0.73.1) (2026-12-22)
+
+
+### Miscellaneous Chores
+
+* Update alpine Docker tag to v3.25.1 ([#2180](https://github.com/grafana/synthetic-monitoring-agent/issues/2180)) ([f3e5c48](https://github.com/grafana/synthetic-monitoring-agent/commit/f3e5c48f56dd772d38ca53b39d290ca8a7d6d551))
+* Update dependency grafana/xk6-sm-v2 to v2.0.18 ([#2190](https://github.com/grafana/synthetic-monitoring-agent/issues/2190)) ([0d5094e](https://github.com/grafana/synthetic-monitoring-agent/commit/0d5094e3816ead74f6f5a6fc286ea97cff4a461a))
+* Update dependency helm to v3.22.2 ([#2188](https://github.com/grafana/synthetic-monitoring-agent/issues/2188)) ([c274b0b](https://github.com/grafana/synthetic-monitoring-agent/commit/c274b0bcf46f4066d82e22d91d16a2bd5832a603))
+* Update docker:dind Docker digest to 2e5afaf ([#2187](https://github.com/grafana/synthetic-monitoring-agent/issues/2187)) ([37eb5da](https://github.com/grafana/synthetic-monitoring-agent/commit/37eb5da969c728ab02764bcb48ba23cdff1b987f))
+* Update module github.com/miekg/dns to v1.1.74 ([#2171](https://github.com/grafana/synthetic-monitoring-agent/issues/2171)) ([85bb04e](https://github.com/grafana/synthetic-monitoring-agent/commit/85bb04e24d9b7992cb22efaf2315bb5ddfc33d92))
+* Update module github.com/spf13/afero to v1.16.1 ([#2172](https://github.com/grafana/synthetic-monitoring-agent/issues/2172)) ([79be4a4](https://github.com/grafana/synthetic-monitoring-agent/commit/79be4a4319f593cf22d10d1a1eabda985678a308))
+* Update module golang.org/x/net to v0.64.0 [SECURITY] ([#2186](https://github.com/grafana/synthetic-monitoring-agent/issues/2186)) ([af02677](https://github.com/grafana/synthetic-monitoring-agent/commit/af0267708448774ce0f47a2a25f3a81b1c77b538))
+
 ## [0.73.0](https://github.com/grafana/synthetic-monitoring-agent/compare/v0.72.1...v0.73.0) (2026-12-11)
 
 
