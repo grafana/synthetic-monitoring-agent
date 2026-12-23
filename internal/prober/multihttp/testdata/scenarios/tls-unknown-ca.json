@@ -1,0 +1,19 @@
+{
+  "description": "A server whose certificate no trust store holds fails the request before it is sent.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{tls-unknown}}/secure"},
+        "checks": [{"type": 0, "subject": 2, "condition": 2, "value": "200"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /secure": {"headers": {"Content-Type": "text/plain"}, "body": "ok"}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": []
+  }
+}

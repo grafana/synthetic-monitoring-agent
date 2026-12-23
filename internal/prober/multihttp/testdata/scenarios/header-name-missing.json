@@ -1,0 +1,24 @@
+{
+  "description": "One request checks a named reply header that matches, then one that the reply lacks, which fails the run with a warning.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/config"},
+        "checks": [
+          {"type": 0, "subject": 1, "condition": 2, "expression": "X-Example-Mode", "value": "blue"},
+          {"type": 0, "subject": 1, "condition": 3, "expression": "X-Example-Region", "value": "eu"}
+        ]
+      }
+    ]
+  },
+  "routes": {
+    "GET /config": {"headers": {"X-Example-Mode": "blue"}, "body": "ok"}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 1, "fail": 1},
+    "requests": [
+      {"route": "GET /config"}
+    ]
+  }
+}

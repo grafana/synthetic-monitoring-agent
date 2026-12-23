@@ -1,0 +1,21 @@
+{
+  "description": "A reply with status 101 to a request that asked for no upgrade stops the run before any assertion.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/stream"},
+        "checks": [{"type": 0, "subject": 2, "condition": 2, "value": "101"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /stream": {"status": 101}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": [
+      {"route": "GET /stream"}
+    ]
+  }
+}

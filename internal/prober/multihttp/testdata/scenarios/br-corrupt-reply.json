@@ -1,0 +1,21 @@
+{
+  "description": "A reply that says br but sends plain text, so the run stops before any assertion.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/report"},
+        "checks": [{"type": 0, "subject": 3, "condition": 2, "value": "truncated reply ok, more text after the cut"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /report": {"headers": {"Content-Type": "text/plain", "Content-Encoding": "br"}, "base64": "bm90IGJyb3RsaSBkYXRhIGF0IGFsbA=="}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": [
+      {"route": "GET /report"}
+    ]
+  }
+}

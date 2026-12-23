@@ -1,0 +1,53 @@
+{
+  "description": "A HEAD reply that says it is gzip has an empty body, so k6 fails the request and stops the run.",
+  "settings": {
+    "entries": [
+      {
+        "request": {
+          "method": "HEAD",
+          "url": "{{base}}/export"
+        },
+        "checks": [
+          {
+            "type": 0,
+            "subject": 2,
+            "condition": 2,
+            "value": "200"
+          }
+        ]
+      }
+    ]
+  },
+  "routes": {
+    "HEAD /export": {
+      "headers": {
+        "Content-Type": "text/plain",
+        "Content-Encoding": "gzip"
+      }
+    }
+  },
+  "expect": {
+    "success": false,
+    "checks": {
+      "pass": 0,
+      "fail": 0
+    },
+    "requests": [
+      {
+        "route": "HEAD /export"
+      }
+    ]
+  },
+  "expectNative": {
+    "success": true,
+    "checks": {
+      "pass": 1,
+      "fail": 0
+    },
+    "requests": [
+      {
+        "route": "HEAD /export"
+      }
+    ]
+  }
+}

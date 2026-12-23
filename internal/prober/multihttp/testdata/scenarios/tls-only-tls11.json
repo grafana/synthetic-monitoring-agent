@@ -1,0 +1,19 @@
+{
+  "description": "A server that offers only TLS 1.0 and 1.1 fails the handshake, because the probe needs TLS 1.2 or later.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{tls11}}/secure"},
+        "checks": [{"type": 0, "subject": 2, "condition": 2, "value": "200"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /secure": {"headers": {"Content-Type": "text/plain"}, "body": "ok"}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": []
+  }
+}

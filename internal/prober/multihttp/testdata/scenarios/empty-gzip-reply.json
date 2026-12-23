@@ -1,0 +1,31 @@
+{
+  "description": "A reply says it is gzip but has an empty body, so the run stops before any assertion.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/export"},
+        "checks": [
+          {"type": 0, "subject": 2, "condition": 2, "value": "200"},
+          {"type": 0, "subject": 3, "condition": 1, "value": "error"}
+        ]
+      }
+    ]
+  },
+  "routes": {
+    "GET /export": {"headers": {"Content-Type": "text/plain", "Content-Encoding": "gzip"}}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": [
+      {"route": "GET /export"}
+    ]
+  },
+  "expectNative": {
+    "success": true,
+    "checks": {"pass": 2, "fail": 0},
+    "requests": [
+      {"route": "GET /export"}
+    ]
+  }
+}

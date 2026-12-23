@@ -1,0 +1,28 @@
+{
+  "description": "A JSON number is checked for equality with the text of that number.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/stock"},
+        "checks": [{"type": 1, "condition": 2, "expression": "$.count", "value": "42"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /stock": {"headers": {"Content-Type": "application/json"}, "body": "{\"count\":42}"}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 1},
+    "requests": [
+      {"route": "GET /stock"}
+    ]
+  },
+  "expectNative": {
+    "success": true,
+    "checks": {"pass": 1, "fail": 0},
+    "requests": [
+      {"route": "GET /stock"}
+    ]
+  }
+}

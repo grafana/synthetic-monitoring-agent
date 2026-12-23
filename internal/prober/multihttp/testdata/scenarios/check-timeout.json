@@ -1,0 +1,36 @@
+{
+  "description": "The second reply comes after the check timeout, so the run stops there.",
+  "timeout": 2000,
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/fast"},
+        "checks": [{"type": 0, "subject": 2, "condition": 2, "value": "200"}]
+      },
+      {
+        "request": {"method": "GET", "url": "{{base}}/slow"},
+        "checks": [{"type": 0, "subject": 2, "condition": 2, "value": "200"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /fast": {"body": "ok"},
+    "GET /slow": {"body": "late", "delay": 5000}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": [
+      {"route": "GET /fast"},
+      {"route": "GET /slow"}
+    ]
+  },
+  "expectNative": {
+    "success": false,
+    "checks": {"pass": 1, "fail": 0},
+    "requests": [
+      {"route": "GET /fast"},
+      {"route": "GET /slow"}
+    ]
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "description": "A JSONPath variable on a reply whose root is a number stops the run.",
+  "settings": {
+    "entries": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/n"
+        },
+        "variables": [
+          {
+            "type": 0,
+            "name": "n",
+            "expression": "$"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/s"
+        },
+        "variables": [
+          {
+            "type": 0,
+            "name": "s",
+            "expression": "$"
+          }
+        ]
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/report",
+          "headers": [
+            {
+              "name": "X-Example-N",
+              "value": "${n}"
+            },
+            {
+              "name": "X-Example-S",
+              "value": "${s}"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "routes": {
+    "GET /n": {
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "42"
+    },
+    "GET /s": {
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": "\"txt\""
+    },
+    "GET /report": {
+      "body": "ok"
+    }
+  },
+  "expect": {
+    "success": false,
+    "checks": {
+      "pass": 0,
+      "fail": 0
+    },
+    "requests": [
+      {
+        "route": "GET /n"
+      }
+    ]
+  },
+  "expectNative": {
+    "success": true,
+    "checks": {
+      "pass": 0,
+      "fail": 0
+    },
+    "requests": [
+      {
+        "route": "GET /n"
+      },
+      {
+        "route": "GET /s"
+      },
+      {
+        "route": "GET /report"
+      }
+    ]
+  }
+}

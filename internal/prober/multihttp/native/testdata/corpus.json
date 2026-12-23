@@ -1,0 +1,4012 @@
+{
+ "regex": [
+  {
+   "id": "r-search-unanchored",
+   "pattern": "b+",
+   "valid": true,
+   "input": "aabbbcc",
+   "value": "bbb"
+  },
+  {
+   "id": "r-search-first",
+   "pattern": "\\d+",
+   "valid": true,
+   "input": "a1b22c333",
+   "value": "1"
+  },
+  {
+   "id": "r-search-across-lines",
+   "pattern": "c\\d",
+   "valid": true,
+   "input": "line a1\nline c2",
+   "value": "c2"
+  },
+  {
+   "id": "r-case-nomatch",
+   "pattern": "abc",
+   "valid": true,
+   "input": "xABCx",
+   "value": null
+  },
+  {
+   "id": "r-case-match",
+   "pattern": "ABC",
+   "valid": true,
+   "input": "xABCx",
+   "value": "ABC"
+  },
+  {
+   "id": "r-flags-literal",
+   "pattern": "/abc/i",
+   "valid": true,
+   "input": "x/abc/iy",
+   "value": "/abc/i"
+  },
+  {
+   "id": "r-flags-literal-nomatch",
+   "pattern": "/abc/i",
+   "valid": true,
+   "input": "ABC",
+   "value": null
+  },
+  {
+   "id": "r-anchor-whole",
+   "pattern": "^ok$",
+   "valid": true,
+   "input": "ok",
+   "value": "ok"
+  },
+  {
+   "id": "r-anchor-trailing-newline",
+   "pattern": "^ok$",
+   "valid": true,
+   "input": "ok\n",
+   "value": null
+  },
+  {
+   "id": "r-anchor-caret-no-multiline",
+   "pattern": "^b",
+   "valid": true,
+   "input": "a\nb",
+   "value": null
+  },
+  {
+   "id": "r-anchor-dollar-no-multiline",
+   "pattern": "a$",
+   "valid": true,
+   "input": "a\nb",
+   "value": null
+  },
+  {
+   "id": "r-anchor-prefix",
+   "pattern": "^ok",
+   "valid": true,
+   "input": "okay",
+   "value": "ok"
+  },
+  {
+   "id": "r-anchor-not-at-start",
+   "pattern": "^ok",
+   "valid": true,
+   "input": "not ok",
+   "value": null
+  },
+  {
+   "id": "r-dot-char",
+   "pattern": "a.b",
+   "valid": true,
+   "input": "axb",
+   "value": "axb"
+  },
+  {
+   "id": "r-dot-newline",
+   "pattern": "a.b",
+   "valid": true,
+   "input": "a\nb",
+   "value": null
+  },
+  {
+   "id": "r-dot-any-class",
+   "pattern": "a[\\s\\S]b",
+   "valid": true,
+   "input": "a\nb",
+   "value": "a\nb"
+  },
+  {
+   "id": "r-dot-nonascii",
+   "pattern": "a.b",
+   "valid": true,
+   "input": "aéb",
+   "value": "aéb"
+  },
+  {
+   "id": "r-dot-cr",
+   "pattern": "a.b",
+   "valid": true,
+   "input": "a\rb",
+   "value": null
+  },
+  {
+   "id": "r-dot-line-separator",
+   "pattern": "a.b",
+   "valid": true,
+   "input": "a b",
+   "value": null
+  },
+  {
+   "id": "r-digit-arabic",
+   "pattern": "\\d",
+   "valid": true,
+   "input": "٣",
+   "value": null
+  },
+  {
+   "id": "r-digit-fullwidth",
+   "pattern": "\\d",
+   "valid": true,
+   "input": "３",
+   "value": null
+  },
+  {
+   "id": "r-digit-mixed",
+   "pattern": "\\d+",
+   "valid": true,
+   "input": "٣٤5",
+   "value": "5"
+  },
+  {
+   "id": "r-word-nonascii",
+   "pattern": "\\w",
+   "valid": true,
+   "input": "é",
+   "value": null
+  },
+  {
+   "id": "r-word-prefix",
+   "pattern": "\\w+",
+   "valid": true,
+   "input": "café",
+   "value": "caf"
+  },
+  {
+   "id": "r-word-underscore",
+   "pattern": "\\w+",
+   "valid": true,
+   "input": "a_b-c",
+   "value": "a_b"
+  },
+  {
+   "id": "r-space-tab",
+   "pattern": "a\\sb",
+   "valid": true,
+   "input": "a\tb",
+   "value": "a\tb"
+  },
+  {
+   "id": "r-slash-literal",
+   "pattern": "a/b",
+   "valid": true,
+   "input": "x a/b y",
+   "value": "a/b"
+  },
+  {
+   "id": "r-slash-path",
+   "pattern": "^/api/v1$",
+   "valid": true,
+   "input": "/api/v1",
+   "value": "/api/v1"
+  },
+  {
+   "id": "r-slash-escaped",
+   "pattern": "a\\/b",
+   "valid": true,
+   "input": "a/b",
+   "value": "a/b"
+  },
+  {
+   "id": "r-class-range",
+   "pattern": "[a-c]+",
+   "valid": true,
+   "input": "xxabcabd",
+   "value": "abcab"
+  },
+  {
+   "id": "r-class-negated",
+   "pattern": "[^0-9]+",
+   "valid": true,
+   "input": "123abc456",
+   "value": "abc"
+  },
+  {
+   "id": "r-class-escapes",
+   "pattern": "[\\d.]+",
+   "valid": true,
+   "input": "v1.2.3-rc",
+   "value": "1.2.3"
+  },
+  {
+   "id": "r-escape-dot",
+   "pattern": "a\\.b",
+   "valid": true,
+   "input": "axb a.b",
+   "value": "a.b"
+  },
+  {
+   "id": "r-quant-range",
+   "pattern": "a{2,3}",
+   "valid": true,
+   "input": "aaaa",
+   "value": "aaa"
+  },
+  {
+   "id": "r-quant-exact-nomatch",
+   "pattern": "a{2}",
+   "valid": true,
+   "input": "a",
+   "value": null
+  },
+  {
+   "id": "r-quant-optional",
+   "pattern": "colou?r",
+   "valid": true,
+   "input": "color",
+   "value": "color"
+  },
+  {
+   "id": "r-quant-plus-nomatch",
+   "pattern": "ab+c",
+   "valid": true,
+   "input": "ac",
+   "value": null
+  },
+  {
+   "id": "r-lazy-plus",
+   "pattern": "<.+?>",
+   "valid": true,
+   "input": "<a><b>",
+   "value": "<a>"
+  },
+  {
+   "id": "r-greedy-plus",
+   "pattern": "<.+>",
+   "valid": true,
+   "input": "<a><b>",
+   "value": "<a><b>"
+  },
+  {
+   "id": "r-lazy-group",
+   "pattern": "\"(.*?)\"",
+   "valid": true,
+   "input": "x=\"1\" y=\"2\"",
+   "value": "1"
+  },
+  {
+   "id": "r-lazy-range",
+   "pattern": "\\d{2,}?",
+   "valid": true,
+   "input": "12345",
+   "value": "12"
+  },
+  {
+   "id": "r-alt",
+   "pattern": "cat|dog",
+   "valid": true,
+   "input": "hotdog",
+   "value": "dog"
+  },
+  {
+   "id": "r-alt-leftmost-first",
+   "pattern": "a|ab",
+   "valid": true,
+   "input": "ab",
+   "value": "a"
+  },
+  {
+   "id": "r-alt-in-group",
+   "pattern": "gr(a|e)y",
+   "valid": true,
+   "input": "grey",
+   "value": "e"
+  },
+  {
+   "id": "r-group1",
+   "pattern": "id=(\\d+)",
+   "valid": true,
+   "input": "x id=42&y",
+   "value": "42"
+  },
+  {
+   "id": "r-group1-example-42",
+   "pattern": "id=(\\d*)",
+   "valid": true,
+   "input": "id=42",
+   "value": "42"
+  },
+  {
+   "id": "r-group1-example-empty",
+   "pattern": "id=(\\d*)",
+   "valid": true,
+   "input": "id=",
+   "value": ""
+  },
+  {
+   "id": "r-group1-empty-mid",
+   "pattern": "a()b",
+   "valid": true,
+   "input": "ab",
+   "value": ""
+  },
+  {
+   "id": "r-no-group-full-match",
+   "pattern": "id=\\d+",
+   "valid": true,
+   "input": "id=42",
+   "value": "id=42"
+  },
+  {
+   "id": "r-group1-not-in-match-alt",
+   "pattern": "(a)|b",
+   "valid": true,
+   "input": "b",
+   "value": "b"
+  },
+  {
+   "id": "r-group1-not-in-match-opt",
+   "pattern": "x(y)?",
+   "valid": true,
+   "input": "xz",
+   "value": "x"
+  },
+  {
+   "id": "r-group2-ignored",
+   "pattern": "(a)(b)",
+   "valid": true,
+   "input": "ab",
+   "value": "a"
+  },
+  {
+   "id": "r-group2-not-fallback",
+   "pattern": "(a)?(b)c",
+   "valid": true,
+   "input": "bc",
+   "value": "bc"
+  },
+  {
+   "id": "r-noncap-not-counted",
+   "pattern": "(?:a)(b)",
+   "valid": true,
+   "input": "ab",
+   "value": "b"
+  },
+  {
+   "id": "r-noncap-only",
+   "pattern": "(?:ab)+",
+   "valid": true,
+   "input": "abab",
+   "value": "abab"
+  },
+  {
+   "id": "r-named-is-group1",
+   "pattern": "v=(?<n>\\d+)",
+   "valid": true,
+   "input": "v=7",
+   "value": "7"
+  },
+  {
+   "id": "r-named-then-unnamed",
+   "pattern": "(?<n>a)(b)",
+   "valid": true,
+   "input": "ab",
+   "value": "a"
+  },
+  {
+   "id": "r-unnamed-then-named",
+   "pattern": "(x)(?<n>y)",
+   "valid": true,
+   "input": "xy",
+   "value": "x"
+  },
+  {
+   "id": "r-noncap-then-named",
+   "pattern": "(?:p)(?<n>q)",
+   "valid": true,
+   "input": "pq",
+   "value": "q"
+  },
+  {
+   "id": "r-nomatch",
+   "pattern": "zzz",
+   "valid": true,
+   "input": "abc",
+   "value": null
+  },
+  {
+   "id": "r-nomatch-empty-subject",
+   "pattern": "a",
+   "valid": true,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-empty-match",
+   "pattern": "x*",
+   "valid": true,
+   "input": "abc",
+   "value": ""
+  },
+  {
+   "id": "r-backref",
+   "pattern": "(\\w)\\1",
+   "valid": true,
+   "input": "abccd",
+   "value": "c"
+  },
+  {
+   "id": "r-backref-aa",
+   "pattern": "(a)\\1",
+   "valid": true,
+   "input": "aa",
+   "value": "a"
+  },
+  {
+   "id": "r-backref-nomatch",
+   "pattern": "(a)\\1",
+   "valid": true,
+   "input": "ab",
+   "value": null
+  },
+  {
+   "id": "r-lookahead",
+   "pattern": "\\d+(?=px)",
+   "valid": true,
+   "input": "10em 20px",
+   "value": "20"
+  },
+  {
+   "id": "r-neg-lookahead",
+   "pattern": "foo(?!bar)\\w",
+   "valid": true,
+   "input": "foobar foobaz",
+   "value": "foob"
+  },
+  {
+   "id": "r-lookbehind",
+   "pattern": "(?<=\\$)\\d+",
+   "valid": true,
+   "input": "cost $45",
+   "value": "45"
+  },
+  {
+   "id": "r-neg-lookbehind",
+   "pattern": "(?<!-)\\d+",
+   "valid": true,
+   "input": "-5 7",
+   "value": "7"
+  },
+  {
+   "id": "r-lookbehind-variable-length",
+   "pattern": "(?<=a+)b",
+   "valid": true,
+   "input": "aaab",
+   "value": "b"
+  },
+  {
+   "id": "r-literal-nonascii",
+   "pattern": "é+",
+   "valid": true,
+   "input": "caféé",
+   "value": "éé"
+  },
+  {
+   "id": "r-quotes-literal",
+   "pattern": "\"a'b\"",
+   "valid": true,
+   "input": "x\"a'b\"y",
+   "value": "\"a'b\""
+  },
+  {
+   "id": "r-js-breakout-literal",
+   "pattern": "'\\);//",
+   "valid": true,
+   "input": "');//",
+   "value": "');//"
+  },
+  {
+   "id": "r-backslash-literal",
+   "pattern": "a\\\\b",
+   "valid": true,
+   "input": "a\\b",
+   "value": "a\\b"
+  },
+  {
+   "id": "r-dollar-brace-literal",
+   "pattern": "\\$\\{x\\}",
+   "valid": true,
+   "input": "${x}",
+   "value": "${x}"
+  },
+  {
+   "id": "r-inv-empty",
+   "pattern": "",
+   "valid": false,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-inv-inline-i",
+   "pattern": "(?i)abc",
+   "valid": true,
+   "input": "xABC",
+   "value": "ABC"
+  },
+  {
+   "id": "r-inv-inline-i-scoped",
+   "pattern": "(?i:abc)",
+   "valid": true,
+   "input": "ABC",
+   "value": "ABC"
+  },
+  {
+   "id": "r-inv-inline-s",
+   "pattern": "(?s)a.b",
+   "valid": true,
+   "input": "a\nb",
+   "value": "a\nb"
+  },
+  {
+   "id": "r-inv-inline-m",
+   "pattern": "(?m)^a",
+   "valid": true,
+   "input": "b\na",
+   "value": "a"
+  },
+  {
+   "id": "r-inv-atomic",
+   "pattern": "(?>a)",
+   "valid": true,
+   "input": "a",
+   "value": "a"
+  },
+  {
+   "id": "r-inv-possessive-plus",
+   "pattern": "\\d++",
+   "valid": false,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-inv-possessive-star",
+   "pattern": "a*+",
+   "valid": false,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-inv-possessive-opt",
+   "pattern": "a?+",
+   "valid": false,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-inv-unicode-prop",
+   "pattern": "\\p{L}",
+   "valid": true,
+   "input": "p{L}",
+   "value": "p{L}"
+  },
+  {
+   "id": "r-inv-unicode-prop-neg",
+   "pattern": "\\P{L}",
+   "valid": true,
+   "input": "P{L}",
+   "value": "P{L}"
+  },
+  {
+   "id": "r-inv-unicode-prop-short",
+   "pattern": "\\pL",
+   "valid": true,
+   "input": "xpLy",
+   "value": "pL"
+  },
+  {
+   "id": "r-inv-identity-escape",
+   "pattern": "\\q",
+   "valid": true,
+   "input": "xqy",
+   "value": "q"
+  },
+  {
+   "id": "r-inv-python-named",
+   "pattern": "(?P<n>a)",
+   "valid": false,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-inv-unclosed-group",
+   "pattern": "(abc",
+   "valid": false,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-inv-unopened-group",
+   "pattern": "abc)",
+   "valid": false,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-inv-unclosed-class",
+   "pattern": "[a-",
+   "valid": false,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-inv-nothing-to-repeat",
+   "pattern": "*a",
+   "valid": false,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-inv-quant-order",
+   "pattern": "a{2,1}",
+   "valid": false,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-inv-class-range-order",
+   "pattern": "[z-a]",
+   "valid": false,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-inv-trailing-backslash",
+   "pattern": "abc\\",
+   "valid": false,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-inv-duplicate-name",
+   "pattern": "(?<n>a)(?<n>b)",
+   "valid": false,
+   "input": "",
+   "value": null
+  },
+  {
+   "id": "r-inv-unclosed-lookbehind",
+   "pattern": "(?<=a",
+   "valid": false,
+   "input": "",
+   "value": null
+  }
+ ],
+ "jsonpath": [
+  {
+   "id": "j-root",
+   "path": "$",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "a": {
+      "b": 1,
+      "c": [
+       1,
+       2
+      ]
+     },
+     "1": "one",
+     "a b": "space",
+     "a.b": "dot",
+     "a-b": "dash",
+     "items": [
+      {
+       "id": 1,
+       "name": "one"
+      },
+      {
+       "id": 2,
+       "name": "two"
+      },
+      {
+       "id": 3,
+       "name": "three"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "j-no-dollar",
+   "path": "a.b",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    1
+   ]
+  },
+  {
+   "id": "j-no-dollar-index",
+   "path": "items[0].id",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    1
+   ]
+  },
+  {
+   "id": "j-dot-member",
+   "path": "$.a.b",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    1
+   ]
+  },
+  {
+   "id": "j-dot-member-array-value",
+   "path": "$.a.c",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    [
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "j-dot-missing",
+   "path": "$.missing",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": []
+  },
+  {
+   "id": "j-dot-missing-deep",
+   "path": "$.missing.x",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": []
+  },
+  {
+   "id": "j-digit-member",
+   "path": "$.1",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    "one"
+   ]
+  },
+  {
+   "id": "j-digit-member-on-array",
+   "path": "$.arr.1",
+   "valid": true,
+   "doc": {
+    "arr": [
+     "x",
+     "y"
+    ]
+   },
+   "matches": [
+    "y"
+   ]
+  },
+  {
+   "id": "j-bracket-a",
+   "path": "$['a']",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "j-bracket-space",
+   "path": "$['a b']",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    "space"
+   ]
+  },
+  {
+   "id": "j-bracket-dot",
+   "path": "$['a.b']",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    "dot"
+   ]
+  },
+  {
+   "id": "j-bracket-dash",
+   "path": "$['a-b']",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    "dash"
+   ]
+  },
+  {
+   "id": "j-bracket-digit",
+   "path": "$['1']",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    "one"
+   ]
+  },
+  {
+   "id": "j-bracket-after-dot",
+   "path": "$.a['b']",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    1
+   ]
+  },
+  {
+   "id": "j-bracket-nonascii",
+   "path": "$['café']",
+   "valid": true,
+   "doc": {
+    "café": "x"
+   },
+   "matches": [
+    "x"
+   ]
+  },
+  {
+   "id": "j-bracket-double-quote",
+   "path": "$[\"a b\"]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    "space"
+   ]
+  },
+  {
+   "id": "j-wild-object",
+   "path": "$.a.*",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    1,
+    [
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "j-wild-object-bracket",
+   "path": "$.a[*]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    1,
+    [
+     1,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "j-wild-array",
+   "path": "$.items[*]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "id": 1,
+     "name": "one"
+    },
+    {
+     "id": 2,
+     "name": "two"
+    },
+    {
+     "id": 3,
+     "name": "three"
+    }
+   ]
+  },
+  {
+   "id": "j-wild-array-member",
+   "path": "$.items[*].id",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "j-wild-doc-order",
+   "path": "$.*",
+   "valid": true,
+   "doc": {
+    "z": 1,
+    "a": 2,
+    "m": 3
+   },
+   "matches": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "j-wild-doc-order-int-keys",
+   "path": "$.*",
+   "valid": true,
+   "doc": {
+    "b": 1,
+    "2": 2,
+    "a": 3
+   },
+   "matches": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "j-wild-scalar",
+   "path": "$.a.b.*",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": []
+  },
+  {
+   "id": "j-desc",
+   "path": "$..name",
+   "valid": true,
+   "doc": {
+    "name": "root",
+    "child": {
+     "name": "c1",
+     "child": {
+      "name": "c2"
+     }
+    },
+    "list": [
+     {
+      "name": "l0"
+     },
+     {
+      "x": {
+       "name": "l1x"
+      }
+     }
+    ]
+   },
+   "matches": [
+    "root",
+    "c1",
+    "c2",
+    "l0",
+    "l1x"
+   ]
+  },
+  {
+   "id": "j-desc-nested-same-name",
+   "path": "$..k",
+   "valid": true,
+   "doc": {
+    "k": {
+     "k": 1
+    }
+   },
+   "matches": [
+    {
+     "k": 1
+    },
+    1
+   ]
+  },
+  {
+   "id": "j-desc-parent-member-first",
+   "path": "$..k",
+   "valid": true,
+   "doc": {
+    "k": 2,
+    "a": {
+     "b": {
+      "k": 1
+     }
+    }
+   },
+   "matches": [
+    2,
+    1
+   ]
+  },
+  {
+   "id": "j-desc-preorder-ambiguous",
+   "path": "$..k",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": {
+      "k": 1
+     }
+    },
+    "k": 2
+   },
+   "matches": [
+    2,
+    1
+   ]
+  },
+  {
+   "id": "j-desc-through-arrays",
+   "path": "$..id",
+   "valid": true,
+   "doc": {
+    "items": [
+     {
+      "id": 1
+     },
+     {
+      "id": 2,
+      "sub": {
+       "id": 3
+      }
+     }
+    ]
+   },
+   "matches": [
+    1,
+    2,
+    3
+   ]
+  },
+  {
+   "id": "j-desc-none",
+   "path": "$..zz",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": []
+  },
+  {
+   "id": "j-index",
+   "path": "$.items[0]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "id": 1,
+     "name": "one"
+    }
+   ]
+  },
+  {
+   "id": "j-index-member",
+   "path": "$.items[2].name",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    "three"
+   ]
+  },
+  {
+   "id": "j-index-out-of-range",
+   "path": "$.items[5]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": []
+  },
+  {
+   "id": "j-index-nested",
+   "path": "$.m[1][0]",
+   "valid": true,
+   "doc": {
+    "m": [
+     [
+      1,
+      2
+     ],
+     [
+      3,
+      4
+     ]
+    ]
+   },
+   "matches": [
+    3
+   ]
+  },
+  {
+   "id": "j-index-on-object",
+   "path": "$.a[0]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": []
+  },
+  {
+   "id": "j-index-negative",
+   "path": "$.items[-1]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": []
+  },
+  {
+   "id": "j-length",
+   "path": "$.items.length",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    3
+   ]
+  },
+  {
+   "id": "j-length-nested",
+   "path": "$.a.c.length",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    2
+   ]
+  },
+  {
+   "id": "j-length-object-member",
+   "path": "$.o.length",
+   "valid": true,
+   "doc": {
+    "o": {
+     "length": "L"
+    }
+   },
+   "matches": [
+    "L"
+   ]
+  },
+  {
+   "id": "j-length-string",
+   "path": "$.s.length",
+   "valid": true,
+   "doc": {
+    "s": "abc"
+   },
+   "matches": []
+  },
+  {
+   "id": "j-filter-eq-string",
+   "path": "$.items[?(@.name=='two')]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "id": 2,
+     "name": "two"
+    }
+   ]
+  },
+  {
+   "id": "j-filter-eq-number",
+   "path": "$.items[?(@.id==2)]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "id": 2,
+     "name": "two"
+    }
+   ]
+  },
+  {
+   "id": "j-filter-ne-number",
+   "path": "$.items[?(@.id!=2)]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "id": 1,
+     "name": "one"
+    },
+    {
+     "id": 3,
+     "name": "three"
+    }
+   ]
+  },
+  {
+   "id": "j-filter-ne-string",
+   "path": "$.items[?(@.name!='one')]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "id": 2,
+     "name": "two"
+    },
+    {
+     "id": 3,
+     "name": "three"
+    }
+   ]
+  },
+  {
+   "id": "j-filter-root-array",
+   "path": "$[?(@.v==1)]",
+   "valid": true,
+   "doc": [
+    {
+     "v": 1
+    },
+    {
+     "v": 2
+    }
+   ],
+   "matches": [
+    {
+     "v": 1
+    }
+   ]
+  },
+  {
+   "id": "j-filter-double-quote",
+   "path": "$.items[?(@.name==\"two\")]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "id": 2,
+     "name": "two"
+    }
+   ]
+  },
+  {
+   "id": "j-filter-strict-eq",
+   "path": "$.items[?(@.id===2)]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "id": 2,
+     "name": "two"
+    }
+   ]
+  },
+  {
+   "id": "j-filter-strict-ne",
+   "path": "$.items[?(@.id!==2)]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "id": 1,
+     "name": "one"
+    },
+    {
+     "id": 3,
+     "name": "three"
+    }
+   ]
+  },
+  {
+   "id": "j-filter-strict-eq-string",
+   "path": "$.items[?(@.id==='2')]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": []
+  },
+  {
+   "id": "j-filter-strict-ne-missing",
+   "path": "$.items[?(@.missing!==2)]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "id": 1,
+     "name": "one"
+    },
+    {
+     "id": 2,
+     "name": "two"
+    },
+    {
+     "id": 3,
+     "name": "three"
+    }
+   ]
+  },
+  {
+   "id": "j-filter-loose-eq",
+   "path": "$.items[?(@.id=='2')]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "id": 2,
+     "name": "two"
+    }
+   ]
+  },
+  {
+   "id": "j-filter-exists",
+   "path": "$.items[?(@.id)]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "id": 1,
+     "name": "one"
+    },
+    {
+     "id": 2,
+     "name": "two"
+    },
+    {
+     "id": 3,
+     "name": "three"
+    }
+   ]
+  },
+  {
+   "id": "j-filter-method",
+   "path": "$.items[?(@.name.startsWith('t'))]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": []
+  },
+  {
+   "id": "j-filter-literal-true",
+   "path": "$.items[?(true)]",
+   "valid": true,
+   "doc": {
+    "a": {
+     "b": 1,
+     "c": [
+      1,
+      2
+     ]
+    },
+    "1": "one",
+    "a b": "space",
+    "a.b": "dot",
+    "a-b": "dash",
+    "items": [
+     {
+      "id": 1,
+      "name": "one"
+     },
+     {
+      "id": 2,
+      "name": "two"
+     },
+     {
+      "id": 3,
+      "name": "three"
+     }
+    ]
+   },
+   "matches": [
+    {
+     "id": 1,
+     "name": "one"
+    },
+    {
+     "id": 2,
+     "name": "two"
+    },
+    {
+     "id": 3,
+     "name": "three"
+    }
+   ]
+  },
+  {
+   "id": "j-value-null",
+   "path": "$.n",
+   "valid": true,
+   "doc": {
+    "n": null,
+    "f": false
+   },
+   "matches": [
+    null
+   ]
+  },
+  {
+   "id": "j-value-false",
+   "path": "$.f",
+   "valid": true,
+   "doc": {
+    "n": null,
+    "f": false
+   },
+   "matches": [
+    false
+   ]
+  },
+  {
+   "id": "j-value-object",
+   "path": "$.o",
+   "valid": true,
+   "doc": {
+    "o": {
+     "x": [
+      1,
+      {
+       "y": "z"
+      }
+     ]
+    }
+   },
+   "matches": [
+    {
+     "x": [
+      1,
+      {
+       "y": "z"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "j-root-array-index",
+   "path": "$[1]",
+   "valid": true,
+   "doc": [
+    10,
+    20,
+    30
+   ],
+   "matches": [
+    20
+   ]
+  },
+  {
+   "id": "j-root-array-wild",
+   "path": "$[*]",
+   "valid": true,
+   "doc": [
+    10,
+    20
+   ],
+   "matches": [
+    10,
+    20
+   ]
+  },
+  {
+   "id": "j-root-array-length",
+   "path": "$.length",
+   "valid": true,
+   "doc": [
+    1,
+    2,
+    3
+   ],
+   "matches": [
+    3
+   ]
+  },
+  {
+   "id": "j-scalar-root-string",
+   "path": "$",
+   "valid": true,
+   "doc": "abc",
+   "matches": [
+    "abc"
+   ]
+  },
+  {
+   "id": "j-scalar-root-number",
+   "path": "$",
+   "valid": true,
+   "doc": 42,
+   "matches": [
+    42
+   ]
+  },
+  {
+   "id": "j-scalar-root-bool",
+   "path": "$",
+   "valid": true,
+   "doc": true,
+   "matches": [
+    true
+   ]
+  },
+  {
+   "id": "j-scalar-root-null",
+   "path": "$",
+   "valid": true,
+   "doc": null,
+   "matches": [
+    null
+   ]
+  },
+  {
+   "id": "j-scalar-member",
+   "path": "$.a",
+   "valid": true,
+   "doc": "abc",
+   "matches": []
+  },
+  {
+   "id": "j-scalar-index",
+   "path": "$[0]",
+   "valid": true,
+   "doc": "abc",
+   "matches": []
+  },
+  {
+   "id": "j-scalar-wild",
+   "path": "$.*",
+   "valid": true,
+   "doc": 42,
+   "matches": []
+  },
+  {
+   "id": "j-scalar-desc",
+   "path": "$..a",
+   "valid": true,
+   "doc": null,
+   "matches": []
+  },
+  {
+   "id": "j-scalar-length",
+   "path": "$.length",
+   "valid": true,
+   "doc": "abc",
+   "matches": []
+  },
+  {
+   "id": "j-inv-empty",
+   "path": "",
+   "valid": false,
+   "doc": {
+    "a": {
+     "b": 1
+    }
+   },
+   "matches": []
+  },
+  {
+   "id": "j-inv-pointer",
+   "path": "/a/b",
+   "valid": false,
+   "doc": {
+    "a": {
+     "b": 1
+    }
+   },
+   "matches": []
+  },
+  {
+   "id": "j-inv-pointer-root",
+   "path": "/",
+   "valid": false,
+   "doc": {
+    "a": {
+     "b": 1
+    }
+   },
+   "matches": []
+  },
+  {
+   "id": "j-inv-dash",
+   "path": "$.a-b",
+   "valid": false,
+   "doc": {
+    "a": {
+     "b": 1
+    }
+   },
+   "matches": []
+  },
+  {
+   "id": "j-inv-space",
+   "path": "$.a b",
+   "valid": false,
+   "doc": {
+    "a": {
+     "b": 1
+    }
+   },
+   "matches": []
+  },
+  {
+   "id": "j-inv-open-bracket",
+   "path": "$[",
+   "valid": false,
+   "doc": {
+    "a": {
+     "b": 1
+    }
+   },
+   "matches": []
+  },
+  {
+   "id": "j-inv-unclosed-quote",
+   "path": "$['a]",
+   "valid": false,
+   "doc": {
+    "a": {
+     "b": 1
+    }
+   },
+   "matches": []
+  },
+  {
+   "id": "j-inv-unclosed-filter",
+   "path": "$.items[?(@.id>1]",
+   "valid": false,
+   "doc": {
+    "a": {
+     "b": 1
+    }
+   },
+   "matches": []
+  },
+  {
+   "id": "j-inv-trailing-dot",
+   "path": "$.",
+   "valid": false,
+   "doc": {
+    "a": {
+     "b": 1
+    }
+   },
+   "matches": []
+  },
+  {
+   "id": "j-inv-trailing-descent",
+   "path": "$..",
+   "valid": false,
+   "doc": {
+    "a": {
+     "b": 1
+    }
+   },
+   "matches": []
+  },
+  {
+   "id": "j-inv-double-dollar",
+   "path": "$$",
+   "valid": false,
+   "doc": {
+    "a": {
+     "b": 1
+    }
+   },
+   "matches": []
+  },
+  {
+   "id": "j-inv-leading-dot",
+   "path": ".a",
+   "valid": false,
+   "doc": {
+    "a": {
+     "b": 1
+    }
+   },
+   "matches": []
+  }
+ ],
+ "css": [
+  {
+   "id": "c-type",
+   "selector": "p",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "first"
+  },
+  {
+   "id": "c-type-uppercase-selector",
+   "selector": "P",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "first"
+  },
+  {
+   "id": "c-type-uppercase-source",
+   "selector": "div",
+   "attr": "",
+   "valid": true,
+   "html": "<DIV>x</DIV>",
+   "value": "x"
+  },
+  {
+   "id": "c-class",
+   "selector": ".b",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "second"
+  },
+  {
+   "id": "c-class-compound",
+   "selector": "div.A",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "<p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span>"
+  },
+  {
+   "id": "c-class-case-nomatch",
+   "selector": "p.a",
+   "attr": "",
+   "valid": true,
+   "html": "<p class=\"A\">x</p>",
+   "value": ""
+  },
+  {
+   "id": "c-class-case-match",
+   "selector": "p.A",
+   "attr": "",
+   "valid": true,
+   "html": "<p class=\"A\">x</p>",
+   "value": "x"
+  },
+  {
+   "id": "c-id",
+   "selector": "#main",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"main\">x</div>",
+   "value": "x"
+  },
+  {
+   "id": "c-id-case-nomatch",
+   "selector": "#Main",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"main\">x</div>",
+   "value": ""
+  },
+  {
+   "id": "c-attr-selector",
+   "selector": "input[name=csrf]",
+   "attr": "value",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "tok&en"
+  },
+  {
+   "id": "c-attr-selector-uppercase-name",
+   "selector": "input[NAME=csrf]",
+   "attr": "value",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "tok&en"
+  },
+  {
+   "id": "c-attr-selector-quoted",
+   "selector": "input[name=\"csrf\"]",
+   "attr": "value",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "tok&en"
+  },
+  {
+   "id": "c-attr-selector-presence",
+   "selector": "input[disabled]",
+   "attr": "name",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "noval"
+  },
+  {
+   "id": "c-attr-selector-prefix",
+   "selector": "a[href^=\"/x\"]",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "link"
+  },
+  {
+   "id": "c-attr-name-uppercase",
+   "selector": "input[name=csrf]",
+   "attr": "VALUE",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "tok&en"
+  },
+  {
+   "id": "c-attr-name-mixed",
+   "selector": "input[name=csrf]",
+   "attr": "Name",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "csrf"
+  },
+  {
+   "id": "c-attr-decode-amp-quot",
+   "selector": "a",
+   "attr": "href",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "/x?a=1&b=2\""
+  },
+  {
+   "id": "c-attr-decode-named",
+   "selector": "a",
+   "attr": "title",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "café"
+  },
+  {
+   "id": "c-attr-decode-example",
+   "selector": "i",
+   "attr": "data-v",
+   "valid": true,
+   "html": "<i data-v=\"a&amp;b\"></i>",
+   "value": "a&b"
+  },
+  {
+   "id": "c-attr-empty",
+   "selector": "input[name=empty]",
+   "attr": "value",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": ""
+  },
+  {
+   "id": "c-attr-boolean",
+   "selector": "input[name=noval]",
+   "attr": "disabled",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": ""
+  },
+  {
+   "id": "c-attr-missing",
+   "selector": "input[name=noval]",
+   "attr": "value",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": null
+  },
+  {
+   "id": "c-nomatch-with-attr",
+   "selector": "#nope",
+   "attr": "href",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": null
+  },
+  {
+   "id": "c-nomatch-no-attr",
+   "selector": "#nope",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": ""
+  },
+  {
+   "id": "c-first-in-doc-order",
+   "selector": "li",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "one"
+  },
+  {
+   "id": "c-first-attr",
+   "selector": "p",
+   "attr": "class",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "a"
+  },
+  {
+   "id": "c-title",
+   "selector": "title",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "T"
+  },
+  {
+   "id": "c-descendant",
+   "selector": "div p",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": ""
+  },
+  {
+   "id": "c-child",
+   "selector": "div > span",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "s1"
+  },
+  {
+   "id": "c-child-skips-grandchild",
+   "selector": "body > p",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "last"
+  },
+  {
+   "id": "c-next-sibling",
+   "selector": "p.a + p",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "second"
+  },
+  {
+   "id": "c-subsequent-sibling",
+   "selector": "p.a ~ span",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": ""
+  },
+  {
+   "id": "c-nth-child-2",
+   "selector": "li:nth-child(2)",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "two"
+  },
+  {
+   "id": "c-nth-child-3",
+   "selector": "li:nth-child(3)",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "three"
+  },
+  {
+   "id": "c-nth-child-formula",
+   "selector": "li:nth-child(2n+1)",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "one"
+  },
+  {
+   "id": "c-first-of-type",
+   "selector": "p:first-of-type",
+   "attr": "",
+   "valid": true,
+   "html": "<div><span>a</span><p>b</p><p>c</p></div>",
+   "value": "b"
+  },
+  {
+   "id": "c-not",
+   "selector": "p:not(.a)",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "second"
+  },
+  {
+   "id": "c-has",
+   "selector": "li:has(b)",
+   "attr": "",
+   "valid": true,
+   "html": "<ul><li>x</li><li><b>y</b></li></ul>",
+   "value": ""
+  },
+  {
+   "id": "c-has-relative",
+   "selector": "div:has(> span)",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": ""
+  },
+  {
+   "id": "c-contains",
+   "selector": "li:contains(\"tw\")",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "two"
+  },
+  {
+   "id": "c-contains-first-is-html",
+   "selector": ":contains(\"needle\")",
+   "attr": "",
+   "valid": true,
+   "html": "<div><p>needle</p></div>",
+   "value": "<head></head><body><div><p>needle</p></div></body>"
+  },
+  {
+   "id": "c-contains-nomatch",
+   "selector": "li:contains(\"zzz\")",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": ""
+  },
+  {
+   "id": "c-list-doc-order",
+   "selector": ".y, .x",
+   "attr": "",
+   "valid": true,
+   "html": "<p class=\"x\">1</p><div class=\"y\">2</div>",
+   "value": "1"
+  },
+  {
+   "id": "c-list-doc-order-page",
+   "selector": "span, p",
+   "attr": "",
+   "valid": true,
+   "html": "<!DOCTYPE html><html><head><title>T</title></head><body><div id=\"main\" class=\"box A\"><p class=\"a\">first</p><p class=\"b\">second</p><span>s1</span></div><ul><li>one</li><li>two</li><li>three</li></ul><form><input type=\"hidden\" NAME=\"csrf\" value=\"tok&amp;en\"><input name=\"empty\" value=\"\"><input name=\"noval\" disabled></form><a href=\"/x?a=1&amp;b=2&quot;\" title=\"caf&eacute;\">link</a><p>last</p></body></html>",
+   "value": "first"
+  },
+  {
+   "id": "c-inner-row1",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\">Hello <b>World</b></div>",
+   "value": "Hello <b>World</b>"
+  },
+  {
+   "id": "c-inner-row2",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\">a &amp; b</div>",
+   "value": "a &amp; b"
+  },
+  {
+   "id": "c-inner-row3",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\">1 &lt; 2</div>",
+   "value": "1 &lt; 2"
+  },
+  {
+   "id": "c-inner-row4",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\">it's \"ok\"</div>",
+   "value": "it&#39;s &#34;ok&#34;"
+  },
+  {
+   "id": "c-inner-row5",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\">caf&eacute;</div>",
+   "value": "café"
+  },
+  {
+   "id": "c-inner-row6",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\">x<br>y</div>",
+   "value": "x<br/>y"
+  },
+  {
+   "id": "c-inner-gt",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\">a > b</div>",
+   "value": "a &gt; b"
+  },
+  {
+   "id": "c-inner-nbsp",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\">a&nbsp;b</div>",
+   "value": "a b"
+  },
+  {
+   "id": "c-inner-attr-quot",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\"><a title='x\"y'>t</a></div>",
+   "value": "<a title=\"x&#34;y\">t</a>"
+  },
+  {
+   "id": "c-inner-attr-apos",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\"><a title=\"it's\">t</a></div>",
+   "value": "<a title=\"it&#39;s\">t</a>"
+  },
+  {
+   "id": "c-inner-attr-amp",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\"><a href=\"?a=1&amp;b=2\">l</a></div>",
+   "value": "<a href=\"?a=1&amp;b=2\">l</a>"
+  },
+  {
+   "id": "c-inner-attr-unquoted",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\"><b c=1>x</b></div>",
+   "value": "<b c=\"1\">x</b>"
+  },
+  {
+   "id": "c-inner-attr-no-value",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\"><input disabled></div>",
+   "value": "<input disabled=\"\"/>"
+  },
+  {
+   "id": "c-inner-script",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\"><script>if (a < b && c) {}</script></div>",
+   "value": "<script>if (a < b && c) {}</script>"
+  },
+  {
+   "id": "c-inner-style",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\"><style>a > b {}</style></div>",
+   "value": "<style>a > b {}</style>"
+  },
+  {
+   "id": "c-inner-void-img",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\"><img src=\"a.png\"></div>",
+   "value": "<img src=\"a.png\"/>"
+  },
+  {
+   "id": "c-inner-uppercase-tags",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\"><B CLASS=\"x\">y</B></div>",
+   "value": "<b class=\"x\">y</b>"
+  },
+  {
+   "id": "c-inner-implied-end-tags",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\"><p>a<p>b</div>",
+   "value": "<p>a</p><p>b</p>"
+  },
+  {
+   "id": "c-inner-empty",
+   "selector": "#t",
+   "attr": "",
+   "valid": true,
+   "html": "<div id=\"t\"></div>",
+   "value": ""
+  },
+  {
+   "id": "c-non-html-json-tag",
+   "selector": "b",
+   "attr": "",
+   "valid": true,
+   "html": "{\"a\":\"<b>x</b>\"}",
+   "value": "x"
+  },
+  {
+   "id": "c-non-html-json-body",
+   "selector": "body",
+   "attr": "",
+   "valid": true,
+   "html": "{\"a\":1}",
+   "value": "{&#34;a&#34;:1}"
+  },
+  {
+   "id": "c-non-html-text",
+   "selector": "body",
+   "attr": "",
+   "valid": true,
+   "html": "plain text",
+   "value": "plain text"
+  },
+  {
+   "id": "c-non-html-empty-body",
+   "selector": "body",
+   "attr": "",
+   "valid": true,
+   "html": "",
+   "value": ""
+  },
+  {
+   "id": "c-non-html-empty-nomatch",
+   "selector": "p",
+   "attr": "",
+   "valid": true,
+   "html": "",
+   "value": ""
+  },
+  {
+   "id": "c-inv-empty",
+   "selector": "",
+   "attr": "",
+   "valid": false,
+   "html": "<p>x</p>",
+   "value": null
+  },
+  {
+   "id": "c-inv-open-bracket",
+   "selector": "div[",
+   "attr": "",
+   "valid": true,
+   "html": "<p>x</p>",
+   "value": ""
+  },
+  {
+   "id": "c-inv-double-dot",
+   "selector": "p..a",
+   "attr": "",
+   "valid": true,
+   "html": "<p>x</p>",
+   "value": ""
+  },
+  {
+   "id": "c-inv-unknown-pseudo",
+   "selector": "p:nosuch",
+   "attr": "",
+   "valid": true,
+   "html": "<p>x</p>",
+   "value": ""
+  },
+  {
+   "id": "c-inv-combinator-only",
+   "selector": ">",
+   "attr": "",
+   "valid": true,
+   "html": "<p>x</p>",
+   "value": ""
+  },
+  {
+   "id": "c-inv-bare-hash",
+   "selector": "#",
+   "attr": "",
+   "valid": true,
+   "html": "<p>x</p>",
+   "value": ""
+  },
+  {
+   "id": "c-inv-nth-arg",
+   "selector": "li:nth-child(x)",
+   "attr": "",
+   "valid": true,
+   "html": "<p>x</p>",
+   "value": ""
+  },
+  {
+   "id": "c-inv-trailing-comma",
+   "selector": "p,",
+   "attr": "",
+   "valid": true,
+   "html": "<p>x</p>",
+   "value": ""
+  }
+ ],
+ "textform": [
+  {
+   "id": "t-string",
+   "json": "abc",
+   "text": "abc"
+  },
+  {
+   "id": "t-string-empty",
+   "json": "",
+   "text": ""
+  },
+  {
+   "id": "t-string-quote",
+   "json": "a\"b",
+   "text": "a\"b"
+  },
+  {
+   "id": "t-string-newline",
+   "json": "a\nb",
+   "text": "a\nb"
+  },
+  {
+   "id": "t-string-nonascii",
+   "json": "café",
+   "text": "café"
+  },
+  {
+   "id": "t-string-reference-text",
+   "json": "${x}",
+   "text": "${x}"
+  },
+  {
+   "id": "t-number-int",
+   "json": 42,
+   "text": "42"
+  },
+  {
+   "id": "t-number-fraction",
+   "json": 0.5,
+   "text": "0.5"
+  },
+  {
+   "id": "t-number-negative",
+   "json": -3,
+   "text": "-3"
+  },
+  {
+   "id": "t-number-zero",
+   "json": 0,
+   "text": "0"
+  },
+  {
+   "id": "t-number-one-point-zero",
+   "json": 1.0,
+   "text": "1"
+  },
+  {
+   "id": "t-number-exponent",
+   "json": 1e+21,
+   "text": "1e+21"
+  },
+  {
+   "id": "t-number-small",
+   "json": 1.5e-07,
+   "text": "1.5e-7"
+  },
+  {
+   "id": "t-number-big-int",
+   "json": 12345678901234567890,
+   "text": "12345678901234567000"
+  },
+  {
+   "id": "t-number-negative-zero",
+   "json": -0.0,
+   "text": "0"
+  },
+  {
+   "id": "t-true",
+   "json": true,
+   "text": "true"
+  },
+  {
+   "id": "t-false",
+   "json": false,
+   "text": "false"
+  },
+  {
+   "id": "t-null",
+   "json": null,
+   "text": "null"
+  },
+  {
+   "id": "t-array",
+   "json": [
+    1,
+    2,
+    3
+   ],
+   "text": "[1,2,3]"
+  },
+  {
+   "id": "t-object",
+   "json": {
+    "a": 1
+   },
+   "text": "{\"a\":1}"
+  },
+  {
+   "id": "t-array-empty",
+   "json": [],
+   "text": "[]"
+  },
+  {
+   "id": "t-object-empty",
+   "json": {},
+   "text": "{}"
+  },
+  {
+   "id": "t-nested",
+   "json": [
+    {
+     "a": [
+      1,
+      2
+     ]
+    },
+    "x",
+    null,
+    true
+   ],
+   "text": "[{\"a\":[1,2]},\"x\",null,true]"
+  },
+  {
+   "id": "t-array-string",
+   "json": [
+    "a"
+   ],
+   "text": "[\"a\"]"
+  },
+  {
+   "id": "t-array-string-quote",
+   "json": [
+    "a\"b"
+   ],
+   "text": "[\"a\\\"b\"]"
+  },
+  {
+   "id": "t-object-key-order",
+   "json": {
+    "b": 1,
+    "a": 2
+   },
+   "text": "{\"b\":1,\"a\":2}"
+  },
+  {
+   "id": "t-object-int-key-order",
+   "json": {
+    "b": 1,
+    "2": 2
+   },
+   "text": "{\"b\":1,\"2\":2}"
+  },
+  {
+   "id": "t-object-html-chars",
+   "json": {
+    "a": "<b>&"
+   },
+   "text": "{\"a\":\"<b>&\"}"
+  },
+  {
+   "id": "t-array-nonascii",
+   "json": [
+    "café"
+   ],
+   "text": "[\"café\"]"
+  },
+  {
+   "id": "t-array-float-text",
+   "json": [
+    1.0,
+    0.5
+   ],
+   "text": "[1,0.5]"
+  }
+ ],
+ "url": [
+  {
+   "id": "u-n-uppercase-scheme-host",
+   "kind": "normalise",
+   "input": "HTTP://EXAMPLE.COM/Path",
+   "output": "http://example.com/Path"
+  },
+  {
+   "id": "u-n-mixed-case-host",
+   "kind": "normalise",
+   "input": "https://Example.Com/",
+   "output": "https://example.com/"
+  },
+  {
+   "id": "u-n-default-port-http",
+   "kind": "normalise",
+   "input": "http://example.com:80/a",
+   "output": "http://example.com/a"
+  },
+  {
+   "id": "u-n-default-port-https",
+   "kind": "normalise",
+   "input": "https://example.com:443/a",
+   "output": "https://example.com/a"
+  },
+  {
+   "id": "u-n-nondefault-port",
+   "kind": "normalise",
+   "input": "https://example.com:8443/a",
+   "output": "https://example.com:8443/a"
+  },
+  {
+   "id": "u-n-port-443-on-http",
+   "kind": "normalise",
+   "input": "http://example.com:443/",
+   "output": "http://example.com:443/"
+  },
+  {
+   "id": "u-n-empty-path",
+   "kind": "normalise",
+   "input": "HTTP://EXAMPLE.COM:80",
+   "output": "http://example.com/"
+  },
+  {
+   "id": "u-n-idn",
+   "kind": "normalise",
+   "input": "http://bücher.example/",
+   "output": "http://xn--bcher-kva.example/"
+  },
+  {
+   "id": "u-n-idn-uppercase",
+   "kind": "normalise",
+   "input": "http://BÜCHER.example/",
+   "output": "http://xn--bcher-kva.example/"
+  },
+  {
+   "id": "u-n-space-in-path",
+   "kind": "normalise",
+   "input": "http://example.com/a b",
+   "output": "http://example.com/a%20b"
+  },
+  {
+   "id": "u-n-nonascii-in-path",
+   "kind": "normalise",
+   "input": "http://example.com/café",
+   "output": "http://example.com/caf%C3%A9"
+  },
+  {
+   "id": "u-n-space-in-query",
+   "kind": "normalise",
+   "input": "http://example.com/?q=a b",
+   "output": "http://example.com/?q=a%20b"
+  },
+  {
+   "id": "u-n-nonascii-in-query",
+   "kind": "normalise",
+   "input": "http://example.com/?q=é",
+   "output": "http://example.com/?q=%C3%A9"
+  },
+  {
+   "id": "u-n-nonascii-in-fragment",
+   "kind": "normalise",
+   "input": "http://example.com/#é",
+   "output": "http://example.com/#%C3%A9"
+  },
+  {
+   "id": "u-n-quote-in-path",
+   "kind": "normalise",
+   "input": "http://example.com/a\"b",
+   "output": "http://example.com/a%22b"
+  },
+  {
+   "id": "u-n-apostrophe-in-query",
+   "kind": "normalise",
+   "input": "http://example.com/?q='x'",
+   "output": "http://example.com/?q=%27x%27"
+  },
+  {
+   "id": "u-n-apostrophe-in-path",
+   "kind": "normalise",
+   "input": "http://example.com/it's",
+   "output": "http://example.com/it's"
+  },
+  {
+   "id": "u-n-angle-in-path",
+   "kind": "normalise",
+   "input": "http://example.com/<x>",
+   "output": "http://example.com/%3Cx%3E"
+  },
+  {
+   "id": "u-n-backslash-after-host",
+   "kind": "normalise",
+   "input": "http://example.com\\a\\b",
+   "output": "http://example.com/a/b"
+  },
+  {
+   "id": "u-n-backslash-in-path",
+   "kind": "normalise",
+   "input": "http://example.com/a\\b",
+   "output": "http://example.com/a/b"
+  },
+  {
+   "id": "u-n-trim-spaces",
+   "kind": "normalise",
+   "input": "  http://example.com/x  ",
+   "output": "http://example.com/x"
+  },
+  {
+   "id": "u-n-scheme-three-slashes",
+   "kind": "normalise",
+   "input": "http:///p",
+   "output": "http://p/"
+  },
+  {
+   "id": "u-n-scheme-one-slash",
+   "kind": "normalise",
+   "input": "http:/example.com/",
+   "output": "http://example.com/"
+  },
+  {
+   "id": "u-n-scheme-no-slash",
+   "kind": "normalise",
+   "input": "https:example.com/x",
+   "output": "https://example.com/x"
+  },
+  {
+   "id": "u-n-forbidden-host-code-point",
+   "kind": "normalise",
+   "input": "http://exa<mple.com/",
+   "output": "error: invalid URL"
+  },
+  {
+   "id": "u-n-empty-host-port",
+   "kind": "normalise",
+   "input": "http://:8080/x",
+   "output": "error: invalid URL"
+  },
+  {
+   "id": "u-n-empty-host-default-port",
+   "kind": "normalise",
+   "input": "http://:80/x",
+   "output": "error: invalid URL"
+  },
+  {
+   "id": "u-n-empty-host-https-default-port",
+   "kind": "normalise",
+   "input": "https://:443/x",
+   "output": "error: invalid URL"
+  },
+  {
+   "id": "u-n-empty-host-empty-port",
+   "kind": "normalise",
+   "input": "http://:/x",
+   "output": "error: invalid URL"
+  },
+  {
+   "id": "u-n-bad-reference-path",
+   "kind": "normalise",
+   "input": "http://example.com/${my-var}",
+   "output": "http://example.com/$%7Bmy-var%7D"
+  },
+  {
+   "id": "u-n-bad-reference-digit",
+   "kind": "normalise",
+   "input": "http://example.com/${1a}",
+   "output": "http://example.com/$%7B1a%7D"
+  },
+  {
+   "id": "u-n-bad-reference-query",
+   "kind": "normalise",
+   "input": "http://example.com/?q=${my-var}",
+   "output": "http://example.com/?q=${my-var}"
+  },
+  {
+   "id": "u-n-fragment-kept",
+   "kind": "normalise",
+   "input": "http://example.com/a?b=1#Frag",
+   "output": "http://example.com/a?b=1#Frag"
+  },
+  {
+   "id": "u-n-query-not-reencoded",
+   "kind": "normalise",
+   "input": "http://example.com/?a=1&b=%20&c=%7e",
+   "output": "http://example.com/?a=1&b=%20&c=%7e"
+  },
+  {
+   "id": "u-n-percent-path-kept",
+   "kind": "normalise",
+   "input": "http://example.com/a%2Fb",
+   "output": "http://example.com/a%2Fb"
+  },
+  {
+   "id": "u-n-percent-path-kept-space",
+   "kind": "normalise",
+   "input": "http://example.com/%41%2F é",
+   "output": "http://example.com/%41%2F%20%C3%A9"
+  },
+  {
+   "id": "u-n-percent-path-kept-pipe",
+   "kind": "normalise",
+   "input": "http://example.com/a%2fb|c^d",
+   "output": "http://example.com/a%2fb%7Cc%5Ed"
+  },
+  {
+   "id": "u-n-percent-path-kept-braces",
+   "kind": "normalise",
+   "input": "http://example.com/a%2Fb{c}`",
+   "output": "http://example.com/a%2Fb%7Bc%7D%60"
+  },
+  {
+   "id": "u-n-dot-segments",
+   "kind": "normalise",
+   "input": "http://example.com/a/../b/./c",
+   "output": "http://example.com/b/c"
+  },
+  {
+   "id": "u-n-dot-segments-encoded",
+   "kind": "normalise",
+   "input": "http://example.com/a/%2e%2E/b/.%2e/c/%2e/d",
+   "output": "http://example.com/c/d"
+  },
+  {
+   "id": "u-n-dot-segment-last",
+   "kind": "normalise",
+   "input": "http://example.com/a/b/%2e.",
+   "output": "http://example.com/a/"
+  },
+  {
+   "id": "u-n-dot-segment-not-whole",
+   "kind": "normalise",
+   "input": "http://example.com/a%2e%2e/b%2F../c",
+   "output": "http://example.com/a%2e%2e/b%2F../c"
+  },
+  {
+   "id": "u-n-ipv6-default-port",
+   "kind": "normalise",
+   "input": "http://[::1]:80/",
+   "output": "http://[::1]/"
+  },
+  {
+   "id": "u-n-ipv6-compress",
+   "kind": "normalise",
+   "input": "http://[0:0:0:0:0:0:0:1]/",
+   "output": "http://[::1]/"
+  },
+  {
+   "id": "u-n-ipv4-hex",
+   "kind": "normalise",
+   "input": "http://0x7f.1/",
+   "output": "http://127.0.0.1/"
+  },
+  {
+   "id": "u-n-ipv4-one-number",
+   "kind": "normalise",
+   "input": "http://3232235521/",
+   "output": "http://192.168.0.1/"
+  },
+  {
+   "id": "u-n-ipv4-octal",
+   "kind": "normalise",
+   "input": "http://0300.0250.0.1/",
+   "output": "http://192.168.0.1/"
+  },
+  {
+   "id": "u-n-ipv4-three-parts",
+   "kind": "normalise",
+   "input": "http://192.168.1/",
+   "output": "http://192.168.0.1/"
+  },
+  {
+   "id": "u-n-ipv4-final-dot",
+   "kind": "normalise",
+   "input": "http://192.168.0.1./",
+   "output": "http://192.168.0.1/"
+  },
+  {
+   "id": "u-n-ipv4-empty-hex",
+   "kind": "normalise",
+   "input": "http://0x/",
+   "output": "http://0.0.0.0/"
+  },
+  {
+   "id": "u-n-ipv4-part-too-large",
+   "kind": "normalise",
+   "input": "http://256.0.0.1/",
+   "output": "error: invalid URL"
+  },
+  {
+   "id": "u-n-ipv4-number-too-large",
+   "kind": "normalise",
+   "input": "http://0x100000000/",
+   "output": "error: invalid URL"
+  },
+  {
+   "id": "u-n-ipv4-five-parts",
+   "kind": "normalise",
+   "input": "http://1.2.3.4.5/",
+   "output": "http://1.2.3.4.5/"
+  },
+  {
+   "id": "u-n-ipv4-name-part",
+   "kind": "normalise",
+   "input": "http://foo.0x1/",
+   "output": "http://foo.0x1/"
+  },
+  {
+   "id": "u-n-ipv4-bad-octal",
+   "kind": "normalise",
+   "input": "http://1.2.3.08/",
+   "output": "http://1.2.3.08/"
+  },
+  {
+   "id": "u-n-ipv6-mapped",
+   "kind": "normalise",
+   "input": "http://[::ffff:192.168.0.1]/",
+   "output": "http://[::ffff:192.168.0.1]/"
+  },
+  {
+   "id": "u-n-ipv6-zone",
+   "kind": "normalise",
+   "input": "http://[fe80::1%25eth0]/",
+   "output": "error: invalid URL"
+  },
+  {
+   "id": "u-f-space",
+   "kind": "form",
+   "input": "a b",
+   "output": "a+b"
+  },
+  {
+   "id": "u-f-amp",
+   "kind": "form",
+   "input": "&",
+   "output": "%26"
+  },
+  {
+   "id": "u-f-equals",
+   "kind": "form",
+   "input": "=",
+   "output": "%3D"
+  },
+  {
+   "id": "u-f-slash",
+   "kind": "form",
+   "input": "/",
+   "output": "%2F"
+  },
+  {
+   "id": "u-f-plus",
+   "kind": "form",
+   "input": "+",
+   "output": "%2B"
+  },
+  {
+   "id": "u-f-tilde",
+   "kind": "form",
+   "input": "~",
+   "output": "%7E"
+  },
+  {
+   "id": "u-f-nonascii",
+   "kind": "form",
+   "input": "é",
+   "output": "%C3%A9"
+  },
+  {
+   "id": "u-f-astral",
+   "kind": "form",
+   "input": "😀",
+   "output": "%F0%9F%98%80"
+  },
+  {
+   "id": "u-f-empty",
+   "kind": "form",
+   "input": "",
+   "output": ""
+  },
+  {
+   "id": "u-f-safe-set",
+   "kind": "form",
+   "input": "*-._",
+   "output": "*-._"
+  },
+  {
+   "id": "u-f-alnum",
+   "kind": "form",
+   "input": "abcXYZ019",
+   "output": "abcXYZ019"
+  },
+  {
+   "id": "u-f-query-hash",
+   "kind": "form",
+   "input": "?#",
+   "output": "%3F%23"
+  },
+  {
+   "id": "u-f-percent",
+   "kind": "form",
+   "input": "%",
+   "output": "%25"
+  },
+  {
+   "id": "u-f-percent-sequence",
+   "kind": "form",
+   "input": "%20",
+   "output": "%2520"
+  },
+  {
+   "id": "u-f-punct",
+   "kind": "form",
+   "input": "!'()",
+   "output": "%21%27%28%29"
+  },
+  {
+   "id": "u-f-comma-colon",
+   "kind": "form",
+   "input": ",:;@",
+   "output": "%2C%3A%3B%40"
+  },
+  {
+   "id": "u-f-quotes-angles",
+   "kind": "form",
+   "input": "\"'<>",
+   "output": "%22%27%3C%3E"
+  },
+  {
+   "id": "u-f-newline",
+   "kind": "form",
+   "input": "a\nb",
+   "output": "a%0Ab"
+  },
+  {
+   "id": "u-f-crlf",
+   "kind": "form",
+   "input": "a\r\nb",
+   "output": "a%0D%0Ab"
+  },
+  {
+   "id": "u-f-reference-text",
+   "kind": "form",
+   "input": "${x}",
+   "output": "%24%7Bx%7D"
+  },
+  {
+   "id": "u-f-plus-and-space",
+   "kind": "form",
+   "input": "a+b c",
+   "output": "a%2Bb+c"
+  }
+ ]
+}
