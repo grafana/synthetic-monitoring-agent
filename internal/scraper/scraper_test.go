@@ -3460,15 +3460,19 @@ func TestBeginningCheckLogsConfiguredTimeout(t *testing.T) {
 			}
 			data, _, err := s.collectData(context.Background(), time.Now())
 			require.NoError(t, err)
+
 			found := false
+
 			for _, stream := range data.Streams() {
 				for _, entry := range stream.Entries {
 					if strings.Contains(entry.Line, `msg="Beginning check"`) {
 						found = true
+
 						require.Contains(t, entry.Line, "timeout_seconds=15")
 					}
 				}
 			}
+
 			require.True(t, found, "missing beginning check log")
 		})
 	}
