@@ -1,0 +1,27 @@
+{
+  "description": "A request with query fields sets a Content-Length that differs from its body, so the warning names a URL that differs from the configured one.",
+  "settings": {
+    "entries": [
+      {
+        "request": {
+          "method": "POST",
+          "url": "{{base}}/submit",
+          "headers": [{"name": "Content-Length", "value": "5"}],
+          "queryFields": [{"name": "ref", "value": "r-1"}],
+          "body": {"contentType": "text/plain", "payload": "YWJj"}
+        },
+        "checks": [{"type": 0, "subject": 2, "condition": 2, "value": "200"}]
+      }
+    ]
+  },
+  "routes": {
+    "POST /submit": {"body": "ok"}
+  },
+  "expect": {
+    "success": true,
+    "checks": {"pass": 1, "fail": 0},
+    "requests": [
+      {"route": "POST /submit", "headers": {"Content-Length": "3"}, "query": {"ref": "r-1"}, "body": "abc"}
+    ]
+  }
+}

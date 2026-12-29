@@ -1,0 +1,21 @@
+{
+  "description": "A reply that says gzip but sends plain text, so the run stops before any assertion.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/report"},
+        "checks": [{"type": 0, "subject": 3, "condition": 2, "value": "not compressed at all"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /report": {"headers": {"Content-Type": "text/plain", "Content-Encoding": "gzip"}, "body": "not compressed at all"}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": [
+      {"route": "GET /report"}
+    ]
+  }
+}

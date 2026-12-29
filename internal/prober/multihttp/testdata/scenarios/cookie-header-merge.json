@@ -1,0 +1,27 @@
+{
+  "description": "A stored cookie is added after the step's own Cookie header, also when that header has a cookie with the same name.",
+  "settings": {
+    "entries": [
+      {"request": {"method": "GET", "url": "{{base}}/login"}},
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/home",
+          "headers": [{"name": "Cookie", "value": "s=9; u=2"}]
+        }
+      }
+    ]
+  },
+  "routes": {
+    "GET /login": {"headers": {"Set-Cookie": "s=1; Path=/"}, "body": "ok"},
+    "GET /home": {"body": "home"}
+  },
+  "expect": {
+    "success": true,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": [
+      {"route": "GET /login"},
+      {"route": "GET /home", "headers": {"Cookie": "s=9; u=2; s=1"}}
+    ]
+  }
+}

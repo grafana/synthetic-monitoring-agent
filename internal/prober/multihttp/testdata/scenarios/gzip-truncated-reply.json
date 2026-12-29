@@ -1,0 +1,21 @@
+{
+  "description": "A gzip reply that ends before the end of the gzip data, so the run stops before any assertion.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/report"},
+        "checks": [{"type": 0, "subject": 3, "condition": 2, "value": "truncated reply ok, more text after the cut"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /report": {"headers": {"Content-Type": "text/plain", "Content-Encoding": "gzip"}, "base64": "H4sIAAAAAAAA/wArANT/dHJ1bmNhdGVkIHJlcGx5IG9rLCBtb3JlIHRleHQgYWZ0ZXIgdGhlIGM="}
+  },
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": [
+      {"route": "GET /report"}
+    ]
+  }
+}

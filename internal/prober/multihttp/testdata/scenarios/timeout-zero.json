@@ -1,0 +1,35 @@
+{
+  "description": "A check timeout of 0 stops the run before the first request.",
+  "timeout": 0,
+  "settings": {
+    "entries": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/ping"
+        },
+        "checks": [
+          {
+            "type": 0,
+            "subject": 2,
+            "condition": 2,
+            "value": "200"
+          }
+        ]
+      }
+    ]
+  },
+  "routes": {
+    "GET /ping": {
+      "body": "ok"
+    }
+  },
+  "expect": {
+    "success": false,
+    "checks": {
+      "pass": 0,
+      "fail": 0
+    },
+    "requests": []
+  }
+}

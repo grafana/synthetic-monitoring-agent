@@ -945,7 +945,8 @@ func getDerivedMetrics(mfs []*dto.MetricFamily, summaries map[uint64]prometheus.
 func (s Scraper) extractLogs(t time.Time, logs []byte, sharedLabels []labelPair, structuredMetadata []logproto.LabelAdapter) Streams {
 	var line strings.Builder
 
-	dec := logfmt.NewDecoder(bytes.NewReader(logs))
+	// A line can be longer than the 64 KiB default of the decoder, but never longer than the logs.
+	dec := logfmt.NewDecoderSize(bytes.NewReader(logs), len(logs)+1)
 
 	labels := make([]labelPair, 0, len(sharedLabels))
 
@@ -1495,7 +1496,7 @@ func updateHistogramFromMetric(mName, help string, m *dto.Metric, histograms map
 		histograms[mHash] = histogram
 	}
 
-	if err := registry.Register(histogram); err != nil {
+	if err := registry.Register(unchecked{histogram}); err != nil {
 		return nil, err
 	}
 
@@ -1503,6 +1504,13 @@ func updateHistogramFromMetric(mName, help string, m *dto.Metric, histograms map
 
 	return histogram, nil
 }
+
+// unchecked hides the descriptor of a derived histogram from the registry, so that one histogram
+// family can have series with different label names, for example a multihttp entry with a
+// tls_version label next to one without it.
+type unchecked struct{ prometheus.Collector }
+
+func (unchecked) Describe(chan<- *prometheus.Desc) {}
 
 func hashMetricNameAndLabels(name string, dtoLabels []*dto.LabelPair) uint64 {
 	ls := prom.LabelSet{

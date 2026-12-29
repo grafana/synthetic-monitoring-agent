@@ -1,0 +1,50 @@
+{
+  "description": "A query field added to a URL with a query writes that query again in form encoding, where an escape that is not UTF-8 stays text; a URL without fields keeps its query as written.",
+  "settings": {
+    "entries": [
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/search?a=%7e&b=x%20y&c&d=1+2&g=${x-y}&h=%zz&i=%FF&j=%C3%A9%FF",
+          "queryFields": [
+            {
+              "name": "f",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      {
+        "request": {
+          "method": "GET",
+          "url": "{{base}}/plain?a=%7e&b=x%20y&c&d=1+2&g=${x-y}"
+        }
+      }
+    ]
+  },
+  "routes": {
+    "GET /search": {
+      "body": "ok"
+    },
+    "GET /plain": {
+      "body": "ok"
+    }
+  },
+  "expect": {
+    "success": true,
+    "checks": {
+      "pass": 0,
+      "fail": 0
+    },
+    "requests": [
+      {
+        "route": "GET /search",
+        "rawQuery": "a=%7E&b=x+y&c=&d=1+2&g=%24%7Bx-y%7D&h=%25zz&i=%25FF&j=%C3%A9%25FF&f=1"
+      },
+      {
+        "route": "GET /plain",
+        "rawQuery": "a=%7e&b=x%20y&c&d=1+2&g=${x-y}"
+      }
+    ]
+  }
+}

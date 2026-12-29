@@ -1,0 +1,17 @@
+{
+  "description": "One https request to a plain HTTP server fails with a request error.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{https-base}}/secure"},
+        "checks": [{"type": 0, "subject": 2, "condition": 2, "value": "200"}]
+      }
+    ]
+  },
+  "routes": {},
+  "expect": {
+    "success": false,
+    "checks": {"pass": 0, "fail": 0},
+    "requests": []
+  }
+}

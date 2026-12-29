@@ -1,0 +1,21 @@
+{
+  "description": "A deflate reply in the zlib format is decoded before the body check.",
+  "settings": {
+    "entries": [
+      {
+        "request": {"method": "GET", "url": "{{base}}/report"},
+        "checks": [{"type": 0, "subject": 3, "condition": 2, "value": "deflate reply ok"}]
+      }
+    ]
+  },
+  "routes": {
+    "GET /report": {"headers": {"Content-Type": "text/plain", "Content-Encoding": "deflate"}, "base64": "eJwAEADv/2RlZmxhdGUgcmVwbHkgb2sDADSBBhw="}
+  },
+  "expect": {
+    "success": true,
+    "checks": {"pass": 1, "fail": 0},
+    "requests": [
+      {"route": "GET /report"}
+    ]
+  }
+}
