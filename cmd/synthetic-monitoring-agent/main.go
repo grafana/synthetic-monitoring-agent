@@ -350,7 +350,10 @@ func run(args []string, stdout io.Writer) error {
 
 	tenantCh := make(chan synthetic_monitoring.Tenant)
 
-	conn, err := newAPIServerClient(config.GrpcApiServerAddr, config.GrpcInsecure, string(config.ApiToken))
+	// Identifies this process to the API and in telemetry.
+	instance := uuid.New().String()
+
+	conn, err := newAPIServerClient(config.GrpcApiServerAddr, config.GrpcInsecure, string(config.ApiToken), instance)
 	if err != nil {
 		return fmt.Errorf("dialing GRPC server %s: %w", config.GrpcApiServerAddr, err)
 	}
@@ -407,7 +410,7 @@ func run(args []string, stdout io.Writer) error {
 	cals := cals.NewCostAttributionLabels(tm)
 
 	telemetry := telemetry.NewTelemeter(
-		ctx, uuid.New().String(), time.Duration(config.TelemetryTimeSpan)*time.Minute,
+		ctx, instance, time.Duration(config.TelemetryTimeSpan)*time.Minute,
 		synthetic_monitoring.NewTelemetryClient(conn),
 		zl.With().Str("subsystem", "telemetry").Logger(),
 		promRegisterer,

@@ -16,8 +16,8 @@ import (
 // newAPIServerClient creates a client connection to an API server. It does not
 // block: grpc.NewClient returns immediately with the connection in IDLE and
 // connects lazily in the background on the first RPC.
-func newAPIServerClient(addr string, allowInsecure bool, apiToken string) (*grpc.ClientConn, error) {
-	apiCreds := creds{Token: apiToken}
+func newAPIServerClient(addr string, allowInsecure bool, apiToken, instance string) (*grpc.ClientConn, error) {
+	apiCreds := creds{Token: apiToken, Instance: instance}
 
 	opts := []grpc.DialOption{
 		grpc.WithPerRPCCredentials(apiCreds),
@@ -58,12 +58,14 @@ func grpcApiHost(addr string) string {
 }
 
 type creds struct {
-	Token string
+	Token    string
+	Instance string // sent on every call so the API can tell agents apart
 }
 
 func (c creds) GetRequestMetadata(ctx context.Context, uri ...string) (map[string]string, error) {
 	return map[string]string{
-		"authorization": "Bearer " + c.Token,
+		"authorization":                          "Bearer " + c.Token,
+		synthetic_monitoring.AgentInstanceHeader: c.Instance,
 	}, nil
 }
 
