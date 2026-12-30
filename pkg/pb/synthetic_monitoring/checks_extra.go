@@ -130,6 +130,7 @@ var (
 const (
 	HealthCheckInterval = 90 * time.Second
 	HealthCheckTimeout  = 30 * time.Second
+	AgentInstanceHeader = "x-sm-agent-instance"
 )
 
 // systemLabels is the read-only set of label names reserved by the
